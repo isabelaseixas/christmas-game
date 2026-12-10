@@ -21,13 +21,22 @@
   .snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
   .snow span{position:absolute;top:-24px;color:rgba(255,255,255,.45);animation:fall linear infinite}
   @keyframes fall{to{transform:translateY(105vh) rotate(240deg)}}
-  .lights{display:flex;justify-content:center;gap:clamp(12px,3vw,26px);padding:8px 0 2px;position:relative;z-index:2}
-  .lights i{width:9px;height:13px;border-radius:50% 50% 50% 50%/35% 35% 65% 65%;display:block;animation:tw 2.2s ease-in-out infinite}
-  .lights i:nth-child(3n+1){background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
-  .lights i:nth-child(3n+2){background:#ffffff;box-shadow:0 0 8px #ffffff;animation-delay:.7s}
-  .lights i:nth-child(3n){background:var(--ok);box-shadow:0 0 8px var(--ok);animation-delay:1.4s}
-  @keyframes tw{0%,100%{opacity:.95}50%{opacity:.4}}
-  .app{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:8px 16px 40px}
+  .lights-frame{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+  .lights-edge{position:fixed;display:flex;justify-content:space-around;align-items:center;pointer-events:none;z-index:15}
+  .lights-edge.top{top:0;left:0;right:0;height:22px;border-top:2px solid rgba(255,255,255,.22);padding:0 18px}
+  .lights-edge.bottom{bottom:0;left:0;right:0;height:22px;border-bottom:2px solid rgba(13,67,107,.25);padding:0 18px}
+  .lights-edge.left{top:18px;bottom:18px;left:0;width:22px;flex-direction:column;border-left:2px solid rgba(255,255,255,.22)}
+  .lights-edge.right{top:18px;bottom:18px;right:0;width:22px;flex-direction:column;border-right:2px solid rgba(255,255,255,.22)}
+  .lights-edge i{width:9px;height:13px;border-radius:50% 50% 50% 50%/35% 35% 65% 65%;display:block;animation:tw 2.2s ease-in-out infinite}
+  .lights-edge.bottom i{transform:rotate(180deg)}
+  .lights-edge.left i{transform:rotate(-90deg)}
+  .lights-edge.right i{transform:rotate(90deg)}
+  .lights-edge i:nth-child(4n+1){background:var(--cyan);box-shadow:0 0 9px var(--cyan)}
+  .lights-edge i:nth-child(4n+2){background:#ffffff;box-shadow:0 0 9px #ffffff;animation-delay:.55s}
+  .lights-edge i:nth-child(4n+3){background:var(--ok);box-shadow:0 0 9px var(--ok);animation-delay:1.1s}
+  .lights-edge i:nth-child(4n){background:#fbbf24;box-shadow:0 0 9px #fbbf24;animation-delay:1.65s}
+  @keyframes tw{0%,100%{opacity:.95;filter:brightness(1.1)}50%{opacity:.35;filter:brightness(.85)}}
+  .app{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:24px 26px 48px}
   header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 18px;color:#fff}
   .brand{display:flex;align-items:center;gap:14px}
   .logo-slot{
@@ -155,7 +164,7 @@
 </head>
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
-<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="lights-frame" id="lightsFrame" aria-hidden="true"></div>
 
 <div class="app">
 <header>
@@ -293,17 +302,17 @@
 <section id="remote" class="screen">
   <div class="panel" id="joinBox">
     <h2 class="st"><span>🎄 Christmas Game</span><span class="roompill" id="remRoom"></span></h2>
-    <p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:13px">Join with your name and team to play along on your screen.</p>
-    <div class="set" style="grid-template-columns:1fr 1fr">
-      <div class="f"><label for="jName">Your name</label><input id="jName" placeholder="e.g. Ana" autocomplete="name"></div>
-      <div class="f"><label for="jTeam">Your team</label><select id="jTeam"></select></div>
+    <p id="joinIntro" style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:13px">Enter your name to join the game.</p>
+    <div class="f">
+      <label for="jName" id="jNameLbl">Your name</label>
+      <input id="jName" placeholder="e.g. Ana" autocomplete="name">
     </div>
     <button type="button" class="btn b-prime go" id="bJoin">Join the game</button>
   </div>
   <div id="liveBox" style="display:none">
     <div class="panel" style="padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div style="font-weight:800;font-size:13.5px;color:var(--navy)"><span id="meTag"></span></div>
-      <button type="button" class="btn b-ghost" id="bChgMe" style="padding:6px 12px;font-size:12px">Change name / team</button>
+      <button type="button" class="btn b-ghost" id="bChgMe" style="padding:6px 12px;font-size:12px">Change name</button>
     </div>
     <div class="scores" id="rScores"></div>
     <div class="panel" id="rBody"></div>
@@ -458,9 +467,9 @@ const I18N={
     needW:'Pick at least one category with words.',needT:'Add at least 2 teams.',
     wCount:(c,n)=>`${c} ${c===1?'category':'categories'} · ${n} cards`,
     defTeams:['Team Reindeer','Team Snowman','Team Elf','Team Santa','Team Gingerbread','Team North Star'],
-    joinIntro:'Join with your name and team to play along on your screen.',
+    joinIntro:'Enter your name to join the game — the host will assign or shuffle the teams.',
     yourName:'Your name',namePh:'e.g. Ana',yourTeam:'Your team',
-    joinBtn:'Join the game',changeBtn:'Change name / team',
+    joinBtn:'Join the game',changeBtn:'Change name',
     waitHost:'Waiting for the host to start the game…',
     youDescribe:'You are explaining! Describe the word without saying the forbidden ones.',
     waitTimer:'Team, pick who will explain and get ready to guess!',
@@ -511,9 +520,9 @@ const I18N={
     needW:'Escolha pelo menos uma categoria com palavras.',needT:'Cadastre pelo menos 2 times.',
     wCount:(c,n)=>`${c} ${c===1?'categoria':'categorias'} · ${n} cartas`,
     defTeams:['Time Rena','Time Boneco de Neve','Time Duende','Time Papai Noel','Time Biscoito','Time Estrela'],
-    joinIntro:'Entre com seu nome e time para acompanhar na sua tela.',
+    joinIntro:'Digite seu nome para entrar no jogo — a organizadora definirá ou sorteará os times.',
     yourName:'Seu nome',namePh:'ex: Ana',yourTeam:'Seu time',
-    joinBtn:'Entrar no jogo',changeBtn:'Trocar nome / time',
+    joinBtn:'Entrar no jogo',changeBtn:'Trocar nome',
     waitHost:'Aguardando a organizadora iniciar o jogo…',
     youDescribe:'Você vai explicar! Descreva a palavra sem falar as proibidas.',
     waitTimer:'Time, escolham quem vai explicar e preparem-se para adivinhar!',
@@ -548,8 +557,9 @@ function rnd(n){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;
 const Q=new URLSearchParams(location.search);
 let ROOM=(Q.get('room')||safeGet('xg_room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 if(!ROOM){ROOM=rnd(6);safeSet('xg_room',ROOM)}else safeSet('xg_room',ROOM);
-let PIN=(Q.get('pin')||safeGet('xg_pin_'+ROOM)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-if(!Q.get('room')&&!PIN){PIN=rnd(6);safeSet('xg_pin_'+ROOM,PIN)}
+const HAS_ROOM_PARAM=Q.has('room');
+let PIN=(Q.get('pin')||(!HAS_ROOM_PARAM?safeGet('xg_pin_'+ROOM):'')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+if(!HAS_ROOM_PARAM&&!PIN){PIN=rnd(6);safeSet('xg_pin_'+ROOM,PIN)}
 if(Q.get('pin')&&PIN)safeSet('xg_pin_'+ROOM,PIN);
 const HOST=!!PIN;
 let SPEC=Q.get('tv')==='1';
@@ -1036,8 +1046,11 @@ function finish(){
 }
 
 function myTeam(){
-  if(!ST||!ME.tm)return -1;
-  return ST.teams.findIndex(x=>normNm(x.n)===normNm(ME.tm));
+  if(!ST||!ME.nm)return -1;
+  const byName=ST.teams.findIndex(x=>Array.isArray(x.p)&&x.p.some(p=>normNm(p)===normNm(ME.nm)));
+  if(byName>=0)return byName;
+  if(ME.tm)return ST.teams.findIndex(x=>normNm(x.n)===normNm(ME.tm));
+  return -1;
 }
 function renderPlayer(){
   if(!HOST){
@@ -1045,11 +1058,12 @@ function renderPlayer(){
     $('#remote').classList.add('on');
   }
   $('#remRoom').textContent=`${t('roomLbl')}: ${ROOM}`;
+  if($('#joinIntro'))$('#joinIntro').textContent=t('joinIntro');
+  if($('#jNameLbl'))$('#jNameLbl').textContent=t('yourName');
+  if($('#jName'))$('#jName').placeholder=t('namePh');
+  if($('#bJoin'))$('#bJoin').textContent=t('joinBtn');
+  if($('#bChgMe'))$('#bChgMe').textContent=t('changeBtn');
   const teams=(ST&&ST.teams)||S.teams;
-  const sel=$('#jTeam');
-  const cur=sel.value||ME.tm;
-  sel.innerHTML=teams.map(x=>`<option value="${esc(x.n)}">${esc(x.n)}</option>`).join('');
-  if(cur&&teams.some(x=>x.n===cur))sel.value=cur;
 
   if(SPEC){
     $('#joinBox').style.display='none';$('#liveBox').style.display='block';
@@ -1059,7 +1073,9 @@ function renderPlayer(){
     return;
   }else{
     $('#joinBox').style.display='none';$('#liveBox').style.display='block';
-    $('#meTag').textContent=`👤 ${ME.nm} · ${ME.tm}`;
+    const mIdx=myTeam();
+    const myTeamName=mIdx>=0&&ST&&ST.teams[mIdx]?ST.teams[mIdx].n:t('unassigned');
+    $('#meTag').textContent=`👤 ${ME.nm} · ${myTeamName}`;
   }
 
   const b=$('#rBody');
@@ -1122,11 +1138,22 @@ function renderPlayer(){
 
 document.addEventListener('DOMContentLoaded',()=>{
   const snow=$('#snow');
-  for(let i=0;i<16;i++){
+  for(let i=0;i<22;i++){
     const s=document.createElement('span');s.textContent='❄';
-    s.style.left=(i*6.3)%100+'%';s.style.fontSize=(10+(i*3)%10)+'px';
+    s.style.left=(i*4.6)%100+'%';s.style.fontSize=(10+(i*3)%10)+'px';
     s.style.animationDuration=(12+(i*2)%10)+'s';s.style.animationDelay=(-i*1.1)+'s';
     snow.appendChild(s);
+  }
+  const lf=$('#lightsFrame');
+  if(lf){
+    const hCount=Math.max(12,Math.floor(window.innerWidth/48));
+    const vCount=Math.max(8,Math.floor(window.innerHeight/52));
+    [['top',hCount],['bottom',hCount],['left',vCount],['right',vCount]].forEach(([side,cnt])=>{
+      const edge=document.createElement('div');
+      edge.className='lights-edge '+side;
+      for(let i=0;i<cnt;i++)edge.appendChild(document.createElement('i'));
+      lf.appendChild(edge);
+    });
   }
 
   $('#bLang').onclick=()=>{LANG=LANG==='en'?'pt':'en';safeSet('xg_lang',LANG);applyLang()};
@@ -1220,12 +1247,12 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   $('#bJoin').onclick=()=>{
     const nm=$('#jName').value.trim();if(!nm)return;
-    ME={nm,tm:$('#jTeam').value};
+    ME={nm,tm:''};
     safeSet('xg_me_'+ROOM,JSON.stringify(ME));
     sendPresencePacket();renderPlayer();
   };
   $('#bChgMe').onclick=()=>{
-    ME={nm:'',tm:ME.tm};
+    ME={nm:'',tm:''};
     safeSet('xg_me_'+ROOM,JSON.stringify(ME));
     sendPresencePacket();renderPlayer();
   };
