@@ -1,450 +1,812 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Game · MPCC IPO Indirect</title>
 <style>
   :root{
-    --navy:#0d436b;--cyan:#00a0dd;--sky:#edf4fc;--white:#ffffff;
-    --ink:#1d2939;--muted:#475467;--line:#d0d5dd;
-    --ok:#6aa342;--no:#e08650;--gold:#d97706;
-    --r:18px;
+    --bg:#0d436b;
+    --card:#ffffff;
+    --ink:#1b2432;
+    --muted:#5f6b7a;
+    --line:#d6e6f2;
+    --blue:#00a0dd;
+    --blue-dark:#007fb3;
+    --green:#6aa342;
+    --green-dark:#4f7f2e;
+    --red:#d9383a;
+    --amber:#d98a1c;
+    --gold:#e8b339;
+    --radius:16px;
+    --shadow:0 12px 32px rgba(4,22,38,.32);
   }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html{background:var(--navy)}
-  body{
-    min-height:100dvh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);
-    background:linear-gradient(180deg,var(--navy) 0%,#145484 52%,var(--sky) 52.2%,var(--sky) 100%);
-    overflow-x:hidden;
-  }
-  .snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-  .snow span{position:absolute;top:-24px;color:rgba(255,255,255,.45);animation:fall linear infinite}
-  @keyframes fall{to{transform:translateY(105vh) rotate(240deg)}}
-  .lights-frame{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
-  .lights-edge{position:fixed;display:flex;justify-content:space-around;align-items:center;pointer-events:none;z-index:15}
-  .lights-edge.top{top:0;left:0;right:0;height:22px;border-top:2px solid rgba(255,255,255,.22);padding:0 18px}
-  .lights-edge.bottom{bottom:0;left:0;right:0;height:22px;border-bottom:2px solid rgba(13,67,107,.25);padding:0 18px}
-  .lights-edge.left{top:18px;bottom:18px;left:0;width:22px;flex-direction:column;border-left:2px solid rgba(255,255,255,.22)}
-  .lights-edge.right{top:18px;bottom:18px;right:0;width:22px;flex-direction:column;border-right:2px solid rgba(255,255,255,.22)}
-  .lights-edge i{width:9px;height:13px;border-radius:50% 50% 50% 50%/35% 35% 65% 65%;display:block;animation:tw 2.2s ease-in-out infinite}
-  .lights-edge.bottom i{transform:rotate(180deg)}
-  .lights-edge.left i{transform:rotate(-90deg)}
-  .lights-edge.right i{transform:rotate(90deg)}
-  .lights-edge i:nth-child(4n+1){background:var(--cyan);box-shadow:0 0 9px var(--cyan)}
-  .lights-edge i:nth-child(4n+2){background:#ffffff;box-shadow:0 0 9px #ffffff;animation-delay:.55s}
-  .lights-edge i:nth-child(4n+3){background:var(--ok);box-shadow:0 0 9px var(--ok);animation-delay:1.1s}
-  .lights-edge i:nth-child(4n){background:#fbbf24;box-shadow:0 0 9px #fbbf24;animation-delay:1.65s}
-  @keyframes tw{0%,100%{opacity:.95;filter:brightness(1.1)}50%{opacity:.35;filter:brightness(.85)}}
-  .app{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:24px 26px 48px}
-  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 18px;color:#fff}
-  .brand{display:flex;align-items:center;gap:14px}
-  .logo-slot{
-    width:58px;height:58px;border-radius:14px;background:var(--white);flex-shrink:0;
-    display:grid;place-items:center;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.85);
-  }
-  .logo-slot img{width:100%;height:100%;object-fit:contain;display:block}
-  .logo-slot .fb{font-weight:900;font-size:11px;line-height:1.1;text-align:center;color:var(--navy);letter-spacing:.4px}
-  .brand h1{font-size:clamp(22px,4vw,30px);font-weight:900;letter-spacing:-.02em;line-height:1.08}
-  .brand p{font-size:12.5px;color:#cbe6fa;margin-top:3px;font-weight:600}
-  .hdr-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .pill{border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.14);color:#fff;padding:8px 14px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer}
-  .pill:hover{background:rgba(255,255,255,.24)}
-  .pill.active{background:var(--cyan);border-color:var(--cyan);color:#fff}
-  .panel{background:var(--white);border-radius:var(--r);padding:clamp(18px,3.5vw,28px);box-shadow:0 16px 38px rgba(13,67,107,.13);border:1px solid rgba(13,67,107,.08)}
-  .panel+.panel{margin-top:14px}
-  h2.st{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--navy);font-weight:900;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-  h2.st small{font-size:12px;text-transform:none;letter-spacing:0;color:var(--cyan);font-weight:800}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100vh;background:linear-gradient(180deg,#093252 0%,#0d436b 50%,#0a3658 100%);color:var(--ink);font:500 15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;border-radius:12px;transition:transform .08s ease,background-color .15s ease,box-shadow .15s ease,opacity .15s ease}
+  button:active:not(:disabled){transform:scale(.97)}
+  button:disabled{opacity:.42;cursor:not-allowed}
+
+  /* Festive full-perimeter fairy lights */
+  .lights-frame{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+  .lights{position:absolute;display:flex;justify-content:space-around;align-items:center}
+  .lights.top{top:0;left:0;right:0;height:20px;border-top:2px solid rgba(255,255,255,.28);padding:0 12px}
+  .lights.bot{bottom:0;left:0;right:0;height:20px;border-bottom:2px solid rgba(255,255,255,.28);padding:0 12px;align-items:flex-end}
+  .lights.left{top:18px;bottom:18px;left:0;width:20px;border-left:2px solid rgba(255,255,255,.28);flex-direction:column;padding:12px 0;align-items:flex-start}
+  .lights.right{top:18px;bottom:18px;right:0;width:20px;border-right:2px solid rgba(255,255,255,.28);flex-direction:column;padding:12px 0;align-items:flex-end}
+  .bulb{width:9px;height:13px;border-radius:50% 50% 50% 50%/35% 35% 65% 65%;background:var(--c);box-shadow:0 0 10px var(--c);animation:twinkle 2.4s infinite ease-in-out;animation-delay:var(--d);flex-shrink:0}
+  .lights.top .bulb{margin-top:2px}
+  .lights.bot .bulb{margin-bottom:2px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%}
+  .lights.left .bulb{width:13px;height:9px;margin-left:2px;border-radius:35% 65% 65% 35%/50% 50% 50% 50%}
+  .lights.right .bulb{width:13px;height:9px;margin-right:2px;border-radius:65% 35% 35% 65%/50% 50% 50% 50%}
+  @keyframes twinkle{0%,100%{opacity:.95;filter:brightness(1.12)}50%{opacity:.42;filter:brightness(.85)}}
+
+  /* Snowflakes against dark midnight blue */
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .snow i{position:absolute;top:-24px;color:#ffffff;text-shadow:0 0 8px rgba(255,255,255,.65);font-style:normal;opacity:.65;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+
+  .wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:24px 24px 56px}
+
+  /* Header */
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand img{height:38px;width:auto;display:block}
+  .brand-fallback{display:flex;align-items:center;gap:6px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+  .brand-fallback span.m{color:var(--blue)}
+  .brand-fallback span.g{color:var(--green)}
+  .brand-sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .h-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{padding:7px 12px;background:#eef3f8;color:var(--ink);font-size:13px;font-weight:600;border-radius:999px}
+  .pill:hover{background:#e2eaf3}
+  .pill.active{background:#e0f4fc;color:var(--blue-dark)}
+
   .screen{display:none}
-  .screen.on{display:block;animation:up .2s ease}
-  @keyframes up{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-  .set{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  @media(max-width:560px){.set{grid-template-columns:1fr}}
-  .f{background:var(--sky);border:1px solid #d5e5f7;border-radius:13px;padding:11px 13px}
-  .f label{display:block;font-size:11px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
-  .f select,.f input{width:100%;border:0;background:transparent;font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);outline:none}
-  .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:9px}
-  .cat{cursor:pointer}
+  .screen.on{display:block;animation:fadeIn .22s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+  h1{margin:0 0 6px;font-size:24px;letter-spacing:-.3px}
+  h2.st{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+  /* Setup grid */
+  .set{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .f label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  .f select,.f input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#fbfcfe;font-weight:600}
+  .f select:focus,.f input:focus{outline:none;border-color:var(--blue);background:#fff}
+
+  /* Category chips */
+  .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .cat{position:relative;display:block;cursor:pointer;user-select:none}
   .cat input{position:absolute;opacity:0;pointer-events:none}
-  .cat .box{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:13px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:13.5px;transition:.12s}
-  .cat input:checked+.box{border-color:var(--cyan);background:var(--sky);color:var(--navy)}
-  .tlist{display:flex;flex-direction:column;gap:9px}
-  .trow{display:grid;grid-template-columns:16px 175px 1fr 34px;gap:9px;align-items:center;background:var(--sky);border:1px solid #d5e5f7;padding:9px 11px;border-radius:13px}
-  @media(max-width:640px){.trow{grid-template-columns:14px 1fr 34px}.trow .tp{grid-column:2/3}}
-  .dot{width:13px;height:13px;border-radius:50%;background:var(--c)}
-  .trow input{width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;font-family:inherit;font-size:13.5px;color:var(--ink);outline:none}
-  .trow input:focus{border-color:var(--cyan)}
-  .trow .tn{font-weight:800}
-  .xbtn{width:34px;height:34px;border-radius:9px;border:0;background:#fff;color:var(--muted);font-size:18px;cursor:pointer}
-  .xbtn:hover{background:#fee2e2;color:#b91c1c}
-  .tact{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
-  .btn{border:0;border-radius:13px;padding:13px 18px;font-family:inherit;font-weight:800;font-size:14.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.1s}
-  .btn:active{transform:scale(.98)}
-  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
-  .b-prime{background:var(--cyan);color:#fff;box-shadow:0 8px 20px rgba(0,160,221,.34)}
-  .b-prime:hover{background:#008ec6}
-  .b-navy{background:var(--navy);color:#fff}
-  .b-ghost{background:var(--sky);color:var(--navy);border:1px solid #cde0f5}
-  .b-ok{background:var(--ok);color:#fff;box-shadow:0 8px 18px rgba(106,163,66,.3)}
-  .b-no{background:var(--no);color:#fff;box-shadow:0 8px 18px rgba(224,134,80,.3)}
-  .b-skip{background:#eef2f6;color:var(--navy)}
-  .go{width:100%;padding:16px;font-size:16.5px;margin-top:16px}
-  .scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-bottom:14px}
-  .sc{background:#fff;border-radius:14px;padding:11px 13px;border:2px solid transparent;box-shadow:0 6px 16px rgba(13,67,107,.08);display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .sc.now{border-color:var(--c);background:var(--sky)}
-  .sc .nm{font-weight:800;font-size:13px;display:flex;align-items:center;gap:7px;min-width:0}
-  .sc .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sc .pt{font-size:21px;font-weight:900;color:var(--navy)}
-  .hero{text-align:center;padding:18px 8px}
-  .hero .k{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan)}
-  .hero h2{font-size:clamp(26px,5vw,38px);font-weight:900;color:var(--navy);margin:6px 0}
-  .hero .who{font-size:16px;color:var(--muted);margin:10px 0 12px}
-  .hero .who span{display:inline-block;background:var(--c);color:#fff;padding:5px 15px;border-radius:999px;font-weight:900;margin-left:4px}
-  .hero p{color:var(--muted);max-width:440px;margin:0 auto;line-height:1.5;font-size:14px}
-  .hero .big{margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-  .hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-  .tbadge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--sky);border:1px solid #cde0f5;font-weight:900;font-size:13.5px;color:var(--navy)}
-  .timer{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--navy);background:var(--sky);border:2px solid #cde0f5;padding:5px 16px;border-radius:13px;min-width:94px;text-align:center}
-  .timer.low{color:#b91c1c;border-color:#fca5a5;background:#fef2f2;animation:pu .7s infinite}
-  @keyframes pu{50%{transform:scale(1.04)}}
-  .card{position:relative;border-radius:20px;overflow:hidden;border:2px solid #d5e5f7;background:#fff;box-shadow:0 16px 34px rgba(13,67,107,.12)}
-  .card-top{background:linear-gradient(135deg,var(--navy),#155b8f);color:#fff;padding:24px 20px 26px;text-align:center}
-  .card-top .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.16);padding:4px 11px;border-radius:999px;margin-bottom:10px}
-  .card-top .word{font-size:clamp(28px,6vw,44px);font-weight:900;letter-spacing:-.01em;line-height:1.08;word-break:break-word}
-  .card-no{padding:18px 20px 22px;background:#fff}
-  .card-no ul{list-style:none;display:grid;gap:8px}
-  .card-no li{text-align:center;font-size:17.5px;font-weight:800;color:var(--navy);background:var(--sky);border:1px solid #d7e6f7;padding:10px 12px;border-radius:11px}
-  .veil{position:absolute;inset:0;background:rgba(13,67,107,.96);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+  .cat .box{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fbfcfe;font-weight:600;font-size:14px;transition:.15s}
+  .cat input:checked + .box{border-color:var(--green);background:#f2f9ed;color:#274614}
+  .cat .box::after{content:"";margin-left:auto;width:18px;height:18px;border-radius:6px;border:1.5px solid #c6d0dd;background:#fff;flex:none}
+  .cat input:checked + .box::after{border-color:var(--green);background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E") center/13px no-repeat}
+
+  /* Teams editor */
+  .tlist{display:flex;flex-direction:column;gap:10px}
+  .trow{display:grid;grid-template-columns:14px 190px 1fr auto;gap:10px;align-items:center;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:#fbfcfe}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .trow input{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;min-width:0}
+  .trow input.tn{font-weight:700}
+  .icon-btn{width:34px;height:34px;border-radius:9px;background:#eef2f7;color:var(--muted);font-weight:700;display:grid;place-items:center}
+  .icon-btn:hover{background:#fee2e2;color:var(--red)}
+  .tfoot{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+  .btn{padding:11px 16px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .b-ghost{background:#eef3f8;color:var(--ink)}
+  .b-ghost:hover{background:#e2eaf3}
+  .b-prime{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(0,160,221,.28)}
+  .b-prime:hover{background:var(--blue-dark)}
+  .b-go{background:linear-gradient(135deg,var(--green),#568e32);color:#fff;padding:14px 24px;font-size:16px;box-shadow:0 6px 18px rgba(106,163,66,.32)}
+  .b-go:hover{filter:brightness(1.04)}
+
+  /* Live scoreboard strip */
+  .sb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .sc{flex:1 1 130px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.2s}
+  .sc.cur{border-color:var(--blue);background:#f0faff;box-shadow:0 4px 14px rgba(0,160,221,.15)}
+  .sc .nm{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sc .pt{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+
+  /* Ready interstitial */
+  .center-box{text-align:center;padding:28px 20px}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#eef6fb;color:var(--blue-dark);font-weight:700;font-size:12.5px;margin-bottom:10px}
+  .big-name{font-size:30px;font-weight:800;margin:6px 0 4px;letter-spacing:-.4px}
+  .speaker{font-size:18px;color:var(--muted);margin-bottom:18px}
+  .speaker strong{color:var(--ink)}
+  .pick-box{max-width:480px;margin:0 auto 18px;padding:14px;background:#f8fafc;border:1.5px solid var(--line);border-radius:14px}
+  .pick-lbl{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:10px}
+  .pick-list{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .pick-btn{padding:9px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13.5px;color:var(--ink)}
+  .pick-btn:hover{border-color:var(--blue);background:#f0faff}
+  .pick-btn.sel{border-color:var(--green);background:#eef8e7;color:var(--green-dark);box-shadow:0 3px 10px rgba(106,163,66,.2)}
+
+  /* Active gameplay HUD */
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .timer{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-variant-numeric:tabular-nums}
+  .timer .tval{font-size:28px;font-weight:900;min-width:46px;text-align:center}
+  .timer.low{border-color:var(--red);background:#fff3f3;color:var(--red);animation:pulse .7s infinite}
+  @keyframes pulse{50%{transform:scale(1.03)}}
+  .turn-meta{font-size:13px;color:var(--muted);font-weight:600}
+  .turn-meta strong{color:var(--ink)}
+
+  /* Taboo Card */
+  .card-wrap{position:relative;max-width:460px;margin:0 auto 16px}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 16px 36px rgba(18,32,54,.12)}
+  .card-top{background:linear-gradient(135deg,var(--blue),#0083b8);color:#fff;padding:22px 20px 20px;text-align:center;position:relative}
+  .card-top .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:999px;margin-bottom:8px}
+  .card-top .word{font-size:32px;font-weight:900;letter-spacing:-.4px;line-height:1.15;word-break:break-word}
+  .card-no{padding:14px 22px 20px;background:#fff}
+  .card-no ul{list-style:none;margin:0;padding:0}
+  .card-no li{padding:11px 8px;border-bottom:1px dashed var(--line);text-align:center;font-size:18px;font-weight:700;color:#c93032;letter-spacing:.1px}
+  .card-no li:last-child{border-bottom:0}
+
+  .veil{position:absolute;inset:0;background:rgba(24,34,48,.94);color:#fff;border-radius:22px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:5}
   .veil.on{display:flex}
-  .acts{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:10px;margin-top:14px}
-  @media(max-width:440px){.acts{grid-template-columns:1fr 1fr}.acts .b-ok{grid-column:1/-1}}
-  .acts .btn{padding:16px 10px;font-size:15.5px;flex-direction:column;gap:2px}
-  .acts .btn small{font-size:11px;opacity:.9;font-weight:700}
-  .subbar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap}
-  .turn-pt{font-weight:900;font-size:14px;color:var(--navy)}
-  .rlist{display:flex;flex-direction:column;gap:8px;margin:14px 0;max-height:300px;overflow:auto}
-  .ritem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border-radius:12px;background:var(--sky);font-weight:800;font-size:14px}
-  .chip{padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:900;color:#fff;cursor:pointer}
-  .chip.ok{background:var(--ok)}.chip.tabu{background:var(--no)}.chip.skip{background:#64748b}
-  .pod{display:flex;flex-direction:column;gap:9px;margin:16px 0}
-  .prow{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-radius:14px;background:var(--sky);font-weight:900}
-  .prow.first{background:linear-gradient(135deg,var(--navy),#176096);color:#fff;font-size:17px}
-  .mask{position:fixed;inset:0;background:rgba(13,67,107,.65);display:none;place-items:center;padding:16px;z-index:20}
-  .mask.on{display:grid}
-  .modal{background:#fff;border-radius:20px;max-width:460px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
-  .modal h3{font-size:20px;font-weight:900;color:var(--navy);margin-bottom:10px}
-  .modal ol{padding-left:20px;display:grid;gap:8px;color:var(--muted);line-height:1.5;font-size:14px;margin-bottom:16px}
-  .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  @media(max-width:600px){.sgrid{grid-template-columns:1fr}}
-  .sbox{background:var(--sky);border:1px solid #d5e5f7;border-radius:13px;padding:11px 12px}
-  .sbox label{display:block;font-size:11px;font-weight:900;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+
+  /* Action buttons */
+  .acts{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:10px;max-width:520px;margin:0 auto}
+  .acts button{padding:15px 10px;font-size:15px;font-weight:800;border-radius:15px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .acts button small{font-size:11.5px;font-weight:600;opacity:.88}
+  .b-no{background:#fee2e2;color:#b91c1c;border:1.5px solid #fecaca}
+  .b-no:hover{background:#fecaca}
+  .b-skip{background:#fef3c7;color:#92400e;border:1.5px solid #fde68a}
+  .b-skip:hover{background:#fde68a}
+  .b-ok{background:linear-gradient(135deg,var(--green),#558d31);color:#fff;box-shadow:0 6px 16px rgba(106,163,66,.3)}
+  .b-ok:hover{filter:brightness(1.05)}
+
+  /* Turn summary */
+  .sum-pts{font-size:38px;font-weight:900;margin:4px 0 14px}
+  .hist{max-width:480px;margin:0 auto 18px;text-align:left;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .hrow{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff;gap:10px}
+  .hrow:last-child{border-bottom:0}
+  .tag-r{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:pointer}
+  .r-ok{background:#dcfce7;color:#166534}
+  .r-tabu{background:#fee2e2;color:#991b1b}
+  .r-skip{background:#fef3c7;color:#92400e}
+
+  /* Winner podium */
+  .podium{max-width:500px;margin:16px auto 22px;display:flex;flex-direction:column;gap:8px}
+  .prow{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:14px;background:#fbfcfe;border:1.5px solid var(--line);font-weight:700}
+  .prow.top{background:linear-gradient(135deg,#fffbeb,#fef3c7);border-color:var(--gold);font-size:17px}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+  .modal.on{display:flex}
+  .mbox{background:#fff;border-radius:20px;max-width:480px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.22);max-height:90vh;overflow-y:auto}
+  .mbox h3{margin:0 0 10px;font-size:19px}
+  .mbox ul{margin:0 0 14px;padding-left:18px;color:var(--muted)}
+  .mbox li{margin-bottom:7px}
+  .demo-wrap{background:#f0f8fe;border:1.5px dashed #93c5fd;border-radius:16px;padding:12px;margin:0 0 16px}
+  .demo-lbl{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--blue-dark);text-align:center;margin-bottom:8px}
+  .demo-card{max-width:260px;margin:0 auto;background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 20px rgba(18,32,54,.1)}
+  .demo-top{background:linear-gradient(135deg,var(--blue),#0083b8);color:#fff;padding:11px 12px;text-align:center}
+  .demo-top small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.6px;opacity:.88;margin-bottom:2px}
+  .demo-top strong{font-size:20px;font-weight:900}
+  .demo-no{padding:8px 14px 10px}
+  .demo-no div{padding:4px 0;border-bottom:1px dashed var(--line);text-align:center;font-size:13.5px;font-weight:700;color:#c93032}
+  .demo-no div:last-child{border-bottom:0}
+  .demo-acts{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:7px;max-width:300px;margin:10px auto 0}
+  .demo-acts div{padding:8px 4px;border-radius:11px;text-align:center;font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:1px}
+  .demo-acts div small{font-size:10px;font-weight:600;opacity:.9}
+  .demo-acts .d-no{background:#fee2e2;color:#b91c1c;border:1.5px solid #fecaca}
+  .demo-acts .d-sk{background:#fef3c7;color:#92400e;border:1.5px solid #fde68a}
+  .demo-acts .d-ok{background:linear-gradient(135deg,var(--green),#558d31);color:#fff}
+  .demo-tip{font-size:12px;color:var(--ink);text-align:center;margin-top:9px;line-height:1.4}
+  /* Word editor drawer & share box */
+  .w-ed{margin-top:12px;border-top:1px solid var(--line);padding-top:14px;display:none}
+  .w-ed.on{display:block}
+  .wcat{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfcfe}
+  .wcat-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:13.5px;margin-bottom:8px}
+  .wchip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;margin:3px}
+  .wchip b{color:var(--ink)}
+  .wchip span{color:var(--muted);font-size:11.5px}
+  .wchip button{background:none;color:var(--red);font-weight:800;padding:0 2px;font-size:14px;line-height:1}
+  .wadd{display:grid;grid-template-columns:1fr 1.6fr auto;gap:8px;margin-top:8px}
+  .wadd input{padding:7px 10px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff;min-width:0}
+  .share-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sbox{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fbfcfe}
+  .sbox.sec{border-color:#fde68a;background:#fffdf5}
+  .sbox label{display:block;font-size:12px;font-weight:800;margin-bottom:6px;color:var(--muted)}
   .srow{display:flex;gap:6px}
-  .srow input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;font-size:12.5px;color:var(--ink)}
-  .srow .btn{padding:8px 12px;font-size:12.5px;border-radius:9px;white-space:nowrap}
-  .roompill{display:inline-flex;align-items:center;gap:8px;background:var(--sky);border:1px solid #cde0f5;color:var(--navy);padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800}
-  .wdet{margin-top:12px;border-top:1px solid #e4ecf5;padding-top:11px}
-  .wdet summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--navy);user-select:none}
-  .wcat{margin-top:11px;border:1px solid #d5e5f7;border-radius:12px;padding:10px 12px;background:#fbfdff}
-  .wcat-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:900;font-size:13.5px;color:var(--navy)}
-  .wchip{display:inline-flex;align-items:center;gap:6px;background:var(--sky);border:1px solid #cde0f5;border-radius:999px;padding:4px 10px;font-size:12px;margin:3px}
-  .wchip b{color:var(--navy)}
-  .wchip span{color:var(--muted)}
-  .wchip button{border:0;background:none;color:#b91c1c;font-weight:900;cursor:pointer;font-size:14px;padding:0 2px}
-  .wadd{display:grid;grid-template-columns:1fr 1.6fr auto;gap:6px;margin-top:8px}
-  @media(max-width:560px){.wadd{grid-template-columns:1fr}}
-  .wadd input{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:12.5px;font-family:inherit}
-  .wadd .btn{padding:7px 12px;font-size:12.5px;border-radius:9px}
-  .hidden-card{background:linear-gradient(135deg,#0d436b,#185d91);color:#fff;border-radius:20px;padding:34px 20px;text-align:center;box-shadow:0 16px 34px rgba(13,67,107,.16)}
-  .hidden-card .bigq{font-size:46px;font-weight:900;line-height:1;margin-bottom:10px}
-  .hidden-card h3{font-size:20px;font-weight:900;margin-bottom:6px}
-  .hidden-card p{font-size:14px;color:#cbe6fa;max-width:360px;margin:0 auto;line-height:1.5}
-  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.28);z-index:30;display:none}
-  .toast.on{display:block;animation:up .18s ease}
+  .srow input{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:12px;background:#fff;color:var(--muted)}
+  .who{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .who-list{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .pchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#eef6fb;border:1px solid #cfe7f5;font-size:12px;font-weight:700}
+  .pchip i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+  .last-card{margin-top:12px;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 10px 25px rgba(0,0,0,.22);z-index:50;display:none}
+  .toast.on{display:block;animation:fadeIn .18s ease}
+
+  @media (max-width:640px){
+    .set{grid-template-columns:1fr 1fr}
+    .trow{grid-template-columns:12px 1fr auto}
+    .trow .tp{grid-column:2 / 4}
+    .card-top .word{font-size:26px}
+    .acts button{padding:13px 6px;font-size:14px}
+    .share-grid,.wadd{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
+<div class="lights-frame" aria-hidden="true">
+  <div class="lights top" id="lightsTop"></div>
+  <div class="lights bot" id="lightsBot"></div>
+  <div class="lights left" id="lightsLeft"></div>
+  <div class="lights right" id="lightsRight"></div>
+</div>
 <div class="snow" id="snow" aria-hidden="true"></div>
-<div class="lights-frame" id="lightsFrame" aria-hidden="true"></div>
 
-<div class="app">
-<header>
-  <div class="brand">
-    <div class="logo-slot" title="MPCC · IPO · Indirect">
-      <img src="logo.png" alt="MPCC IPO Indirect" onerror="var p=this.parentNode;this.remove();if(p)p.innerHTML='<span class=fb>MPCC<br>IPO<br>IND</span>'">
-    </div>
-    <div>
-      <h1>Christmas Game</h1>
-      <p id="hSub">🎄 Christmas Edition · Taboo Style</p>
-    </div>
-  </div>
-  <div class="hdr-r">
-    <button type="button" class="pill" id="bSpec" style="display:none">📺 Big Screen (TV)</button>
-    <button type="button" class="pill" id="bHow">How to play</button>
-    <button type="button" class="pill" id="bLang">Português</button>
-  </div>
-</header>
-
-<section id="setup" class="screen on">
-  <div class="panel" id="sharePanel">
-    <h2 class="st"><span>Share with players</span><span class="roompill"><span id="rCodeLbl">Room: ----</span> · <span id="netStatus">Online</span></span></h2>
-    <p style="font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:11px">Send the Public Link to players (only the explainer sees the card). Keep the Restricted Link only for co-organizers.</p>
-    <div class="sgrid">
-      <div class="sbox">
-        <label>Public Link (Players)</label>
-        <div class="srow"><input id="uPub" readonly><button type="button" class="btn b-prime" id="cPub">Copy</button></div>
-      </div>
-      <div class="sbox">
-        <label>Restricted Link (Co-Organizers)</label>
-        <div class="srow"><input id="uSec" readonly><button type="button" class="btn b-navy" id="cSec">Copy</button></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="MPCC IPO Indirect" onerror="var p=this.parentNode;this.remove();var d=document.createElement('div');d.className='brand-fallback';d.innerHTML='<span class=m>MPCC</span> · <span class=g>IPO</span> · Indirect';p.insertBefore(d,p.firstChild)">
+      <div>
+        <div class="brand-sub" id="hSub">🎄 Christmas Edition · Taboo Style</div>
       </div>
     </div>
-    <div style="margin-top:11px;padding-top:10px;border-top:1px solid #e4ecf5">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-        <span style="font-size:12px;font-weight:900;color:var(--navy)">Connected players</span>
-        <button type="button" class="btn b-ghost" id="bPull" style="padding:6px 12px;font-size:12px">Put online players into the teams</button>
+    <div class="h-actions">
+      <span class="pill" id="rCodeLbl" style="background:#f1f5f9;color:var(--muted);cursor:default"></span>
+      <button type="button" class="pill" id="bSpec" style="display:none">📺 Big Screen (TV)</button>
+      <button type="button" class="pill" id="bLang">Português</button>
+      <button type="button" class="pill" id="bHow">How to play</button>
+    </div>
+  </header>
+
+  <!-- SETUP SCREEN -->
+  <section id="setup" class="screen on">
+    <div class="panel" id="sharePanel">
+      <h2 class="st"><span id="shareH">Share with players</span></h2>
+      <p id="shareP" style="margin:0 0 12px;font-size:13px;color:var(--muted)"></p>
+      <div class="share-grid">
+        <div class="sbox">
+          <label id="pubL">Public Link (Players)</label>
+          <div class="srow"><input id="uPub" readonly><button type="button" class="btn b-prime" id="cpPub" style="padding:7px 12px;font-size:12.5px">Copy</button></div>
+        </div>
+        <div class="sbox sec">
+          <label id="secL">Restricted Link (Organizers)</label>
+          <div class="srow"><input id="uSec" readonly><button type="button" class="btn b-ghost" id="cpSec" style="padding:7px 12px;font-size:12.5px">Copy</button></div>
+        </div>
       </div>
-      <div id="whoList" style="font-size:12.5px;color:var(--muted)">Nobody connected yet — share the Public Link above.</div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2 class="st"><span>1. Time, goal &amp; skips</span></h2>
-    <div class="set">
-      <div class="f"><label for="sTime">Seconds per turn</label><select id="sTime"><option value="45">45s</option><option value="60" selected>60s</option><option value="90">90s</option><option value="120">120s</option></select></div>
-      <div class="f"><label for="sTarget">Points to win</label><select id="sTarget"><option value="10">10 pts</option><option value="15" selected>15 pts</option><option value="20">20 pts</option><option value="25">25 pts</option><option value="30">30 pts</option><option value="50">50 pts</option></select></div>
-      <div class="f"><label for="sSkip">Skips per turn</label><select id="sSkip"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="99">∞</option></select></div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2 class="st"><span>2. Choose word categories</span><small id="wCount"></small></h2>
-    <div class="cats" id="cats"></div>
-    <details class="wdet" id="wDet">
-      <summary>View &amp; edit words</summary>
-      <div id="wEd" style="margin-top:10px"></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
-        <input id="newCatIn" placeholder="List name (e.g. Custom)" style="flex:1;min-width:170px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px">
-        <button type="button" class="btn b-ghost" id="bAddCat" style="padding:8px 13px;font-size:13px">+ New list</button>
-        <button type="button" class="btn b-ok" id="bSaveWords" style="padding:8px 16px;font-size:13px">Salvar ajustes ✓</button>
-        <span id="saveWordsOk" style="font-size:12.5px;font-weight:800;color:var(--ok);display:none">✓ Ajustes salvos!</span>
+      <div class="who">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px" id="onlineH">Connected players</div>
+          <div class="who-list" id="whoList"></div>
+        </div>
+        <button type="button" class="btn b-prime" id="bPull" style="padding:8px 13px;font-size:12.5px;display:none"></button>
       </div>
-    </details>
-  </div>
-
-  <div class="panel">
-    <h2 class="st"><span>3. Teams &amp; players</span></h2>
-    <p style="font-size:13px;color:var(--muted);margin:-6px 0 11px">Edit team names and add players separated by commas. The team picks who explains on each turn.</p>
-    <div class="tlist" id="teamList"></div>
-    <div class="tact">
-      <button type="button" class="btn b-ghost" id="bAdd">+ Team</button>
-      <button type="button" class="btn b-ghost" id="bDraw">Shuffle players randomly</button>
     </div>
-    <button type="button" class="btn b-prime go" id="bGo">Start the game</button>
-  </div>
-</section>
 
-<section id="ready" class="screen">
-  <div class="scores" id="sReady"></div>
-  <div class="panel">
-    <div class="hero" id="rHero">
-      <div class="k" id="rK"></div>
-      <h2 id="rTeam"></h2>
-      <div class="who" id="rWho"></div>
-      <div id="rPickWrap" style="margin:12px auto 6px;max-width:460px"></div>
-      <p id="rTip"></p>
+    <div class="panel">
+      <h2 class="st"><span id="t1">1. Time, goal, difficulty &amp; skips</span></h2>
+      <div class="set">
+        <div class="f"><label for="sTime" id="lTime">Seconds per turn</label><select id="sTime"><option value="45">45s</option><option value="60" selected>60s</option><option value="90">90s</option><option value="120">120s</option></select></div>
+        <div class="f"><label for="sTarget" id="lTarget">Points to win</label><select id="sTarget"><option value="10">10 pts</option><option value="15" selected>15 pts</option><option value="20">20 pts</option><option value="25">25 pts</option><option value="30">30 pts</option><option value="50">50 pts</option></select></div>
+        <div class="f"><label for="sDiff" id="lDiff">Difficulty</label><select id="sDiff"><option value="easy">Easy (2 words)</option><option value="med" selected>Medium (3 words)</option><option value="hard">Hard (All words)</option></select></div>
+        <div class="f"><label for="sSkip" id="lSkip">Skips per turn</label><select id="sSkip"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="99">∞</option></select></div>
+      </div>
     </div>
-    <div class="big">
-      <button type="button" class="btn b-prime" id="bStart">Start timer!</button>
-      <button type="button" class="btn b-ghost" id="bSkipTurn">Skip turn</button>
+
+    <div class="panel">
+      <h2 class="st">
+        <span id="t2">2. Choose word categories</span>
+        <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span id="wCount" style="font-size:12px;color:var(--blue-dark)"></span>
+          <button type="button" class="pill" id="bEditW" style="font-size:12px;padding:5px 10px">Edit words</button>
+        </span>
+      </h2>
+      <div class="cats" id="cats"></div>
+      <div class="w-ed" id="wEdWrap">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <input id="newCatName" style="flex:1;min-width:180px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;font-size:13px">
+          <button type="button" class="btn b-prime" id="bAddCat" style="padding:8px 13px;font-size:13px">+ New list</button>
+          <button type="button" class="btn b-go" id="bSaveW" style="padding:8px 15px;font-size:13px">Salvar ajustes ✓</button>
+        </div>
+        <div id="wEd"></div>
+      </div>
     </div>
-  </div>
-</section>
 
-<section id="play" class="screen">
-  <div class="hud">
-    <div class="tbadge"><span class="dot" id="pDot"></span><span id="pTeam"></span></div>
-    <div class="timer" id="timer">60</div>
-    <button type="button" class="btn b-ghost" id="bPause" style="padding:8px 13px;font-size:13px">Pause</button>
-  </div>
-  <div class="card">
-    <div class="card-top"><div class="tag" id="cTag"></div><div class="word" id="cWord"></div></div>
-    <div class="card-no"><ul id="cNo"></ul></div>
-    <div class="veil" id="veil"><strong style="font-size:20px">Game paused — no peeking!</strong><button type="button" class="btn b-prime" id="bResume">Resume</button></div>
-  </div>
-  <div class="acts">
-    <button type="button" class="btn b-no" id="bTabu"><span>Taboo</span><small>−1 pt</small></button>
-    <button type="button" class="btn b-skip" id="bSkip"><span id="lSkip">Skip</span><small id="nSkip"></small></button>
-    <button type="button" class="btn b-ok" id="bOk"><span>Got it</span><small>+1 pt</small></button>
-  </div>
-  <div class="subbar">
-    <span class="turn-pt" id="tPts"></span>
-    <button type="button" class="btn b-ghost" id="bEndTurn" style="padding:8px 13px;font-size:12.5px">End turn</button>
-  </div>
-</section>
-
-<section id="sum" class="screen">
-  <div class="panel">
-    <div class="hero" style="padding:8px 0 4px"><div class="k">Time's up!</div><h2 id="mTeam"></h2><div class="who" id="mPts"></div></div>
-    <h2 class="st" style="margin-top:8px"><span>Review cards (tap a badge to fix)</span></h2>
-    <div class="rlist" id="rList"></div>
-    <div class="big"><button type="button" class="btn b-prime" id="bNext">Confirm &amp; next turn</button><button type="button" class="btn b-ghost" id="bEndNow">Finish game now</button></div>
-  </div>
-</section>
-
-<section id="win" class="screen">
-  <div class="panel">
-    <div class="hero" style="padding:10px 0 4px"><div class="k" id="wK"></div><h2 id="wTeam"></h2></div>
-    <div class="pod" id="pod"></div>
-    <div class="big"><button type="button" class="btn b-prime" id="bAgain">Play again</button><button type="button" class="btn b-ghost" id="bBack">Settings</button></div>
-  </div>
-</section>
-
-<section id="remote" class="screen">
-  <div class="panel" id="joinBox">
-    <h2 class="st"><span>🎄 Christmas Game</span><span class="roompill" id="remRoom"></span></h2>
-    <p id="joinIntro" style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:13px">Enter your name to join the game.</p>
-    <div class="f">
-      <label for="jName" id="jNameLbl">Your name</label>
-      <input id="jName" placeholder="e.g. Ana" autocomplete="name">
+    <div class="panel">
+      <h2 class="st"><span id="t3">3. Teams &amp; players</span></h2>
+      <p id="t3h" style="margin:0 0 12px;font-size:13px;color:var(--muted)"></p>
+      <div class="tlist" id="teamList"></div>
+      <div class="tfoot">
+        <button type="button" class="btn b-ghost" id="bAddT">+ Team</button>
+        <button type="button" class="btn b-ghost" id="bDraw">Shuffle players</button>
+        <button type="button" class="btn b-go" id="bStart" style="margin-left:auto">Start the game</button>
+      </div>
     </div>
-    <button type="button" class="btn b-prime go" id="bJoin">Join the game</button>
-  </div>
-  <div id="liveBox" style="display:none">
-    <div class="panel" style="padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <div style="font-weight:800;font-size:13.5px;color:var(--navy)"><span id="meTag"></span></div>
-      <button type="button" class="btn b-ghost" id="bChgMe" style="padding:6px 12px;font-size:12px">Change name</button>
+  </section>
+
+  <!-- READY SCREEN -->
+  <section id="ready" class="screen">
+    <div class="sb" id="sb1"></div>
+    <div class="panel center-box">
+      <div class="badge" id="rRound">Round 1</div>
+      <div class="big-name" id="rTeam">Team Blue</div>
+      <div class="speaker"><span id="rSpkLbl">Explainer: </span><strong id="rSpk">Ana</strong></div>
+      <div class="pick-box" id="hPickBox" style="display:none">
+        <div class="pick-lbl" id="hPickLbl">Choose who will explain:</div>
+        <div class="pick-list" id="hPickList"></div>
+      </div>
+      <p id="rTip" style="max-width:440px;margin:0 auto 22px;color:var(--muted);font-size:14px"></p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="btn b-go" id="bGoTurn">Start timer!</button>
+        <button type="button" class="btn b-ghost" id="bSkipTurn">Skip turn</button>
+      </div>
     </div>
-    <div class="scores" id="rScores"></div>
-    <div class="panel" id="rBody"></div>
-  </div>
-</section>
+  </section>
+
+  <!-- PLAY SCREEN -->
+  <section id="play" class="screen">
+    <div class="sb" id="sb2"></div>
+    <div class="hud">
+      <div class="timer" id="tBox">
+        <span style="font-size:20px">⏱️</span>
+        <span class="tval" id="tVal">60</span>
+        <button type="button" class="pill" id="bPause">Pause</button>
+      </div>
+      <div class="turn-meta">
+        <strong id="pTeam">Team</strong> · <span id="pSpk">Ana</span> <span id="pExpl">explains</span>
+      </div>
+      <button type="button" class="pill" id="bEndTurn">End turn</button>
+    </div>
+
+    <div class="card-wrap">
+      <div class="card">
+        <div class="card-top">
+          <div class="tag" id="cTag">Christmas</div>
+          <div class="word" id="cWord">Secret Santa</div>
+        </div>
+        <div class="card-no"><ul id="cNo"></ul></div>
+      </div>
+      <div class="veil" id="veil">
+        <div style="font-size:38px">⏸️</div>
+        <div id="vTxt" style="font-size:18px;font-weight:700">Game paused — no peeking!</div>
+        <button type="button" class="btn b-prime" id="bResume">Resume</button>
+      </div>
+    </div>
+
+    <div class="acts">
+      <button type="button" class="b-no" id="bTabu"><span id="lTabu">Taboo</span><small>−1 pt</small></button>
+      <button type="button" class="b-skip" id="bSkip"><span id="lSkp">Skip</span><small id="skLeft">3 left</small></button>
+      <button type="button" class="b-ok" id="bOk"><span id="lOk">Got it</span><small>+1 pt</small></button>
+    </div>
+  </section>
+
+  <!-- TURN SUMMARY -->
+  <section id="sum" class="screen">
+    <div class="sb" id="sb3"></div>
+    <div class="panel center-box">
+      <div class="badge" id="mTime">Time's up!</div>
+      <div class="big-name" id="mTeam">Team Blue</div>
+      <div class="sum-pts" id="mPts">+4 points</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:10px" id="mHint">Review cards (tap a badge to adjust)</div>
+      <div class="hist" id="hist"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="btn b-go" id="bNextTurn">Next turn</button>
+        <button type="button" class="btn b-ghost" id="bFinishNow">Finish game now</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WINNER SCREEN -->
+  <section id="win" class="screen">
+    <div class="panel center-box">
+      <div style="font-size:48px;line-height:1">🏆🎄</div>
+      <div class="big-name" id="wTitle">Winning Team!</div>
+      <p id="wSub" style="color:var(--muted);margin:4px 0 14px"></p>
+      <div class="podium" id="podium"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="btn b-go" id="bAgain">Play again</button>
+        <button type="button" class="btn b-ghost" id="bBackSet">Settings</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REMOTE PLAYER SCREEN -->
+  <section id="remote" class="screen"></section>
 </div>
 
-<div class="mask" id="howMask"><div class="modal"><h3 id="howH">How to play</h3><ol id="howList"></ol><button type="button" class="btn b-prime" style="width:100%" id="bCloseHow">Got it</button></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js" defer></script>
+<!-- HOW TO PLAY MODAL -->
+<div class="modal" id="howModal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <h3 id="howH">How to play</h3>
+    <ul id="howList"></ul>
+    <div class="demo-wrap" id="howDemo"></div>
+    <button type="button" class="btn b-prime" id="bCloseHow" style="width:100%">Got it</button>
+  </div>
+</div>
+
 <script>
 const TEAM=[
-  {w:'Nidec',no:['Supplier','Embraco','Settlement'],lv:1},
-  {w:'Askoll',no:['Supplier','Pumps','Marco/Riccardo'],lv:1},
-  {w:'Jaxipera',no:['Supplier','Chinese','Compressor'],lv:1},
-  {w:'Welling/GMCC',no:['Supplier','Midea','Competitor'],lv:1},
-  {w:'Weg',no:['Supplier','Motors','Brazil'],lv:1},
-  {w:'Cristina Quetti',no:['Director','Leader','Boss','Italian'],lv:1},
-  {w:'Patrícia Matos',no:['Manager','Brazil','Buyer','Leader'],lv:1},
-  {w:'Vikram',no:['Senior Manager','India','USA','Leader'],lv:1},
-  {w:'Jose Morquecho',no:['Manager','Mexico','Leader'],lv:1},
-  {w:'John',no:['IPO','Manager','China'],lv:1},
-  {w:'Tracy',no:['IPO','Sr Manager','China'],lv:1},
-  {w:'Martino Zucalli',no:['Director','Leader','Electromechanical','Italian'],lv:1},
-  {w:'IPO',no:['China','Chinese','Negotiation','Support'],lv:1}
+  {w:'Nidec',no:['Supplier','Embraco','Settlement','Compressor','Motors'],lv:1},
+  {w:'Askoll',no:['Supplier','Pumps','Marco/Riccardo','Italian','Washing Machine'],lv:1},
+  {w:'Jaxipera',no:['Supplier','Chinese','Compressor','Fridge','Asia'],lv:1},
+  {w:'Welling/GMCC',no:['Supplier','Midea','Competitor','Motors','China'],lv:1},
+  {w:'Weg',no:['Supplier','Motors','Brazil','Jaraguá','Electric'],lv:1},
+  {w:'Cristina Quetti',no:['Director','Leader','Boss','Italian','MPCC'],lv:1},
+  {w:'Patrícia Matos',no:['Manager','Brazil','Buyer','Leader','MPCC'],lv:1},
+  {w:'Vikram',no:['Senior Manager','India','USA','Leader','Global'],lv:1},
+  {w:'Jose Morquecho',no:['Manager','Mexico','Leader','North America','Buyer'],lv:1},
+  {w:'John',no:['IPO','Manager','China','Asia','Sourcing'],lv:1},
+  {w:'Tracy',no:['IPO','Sr Manager','China','Team','Leader'],lv:1},
+  {w:'Martino Zucalli',no:['Director','Leader','Electromechanical','Italian','Europe'],lv:1},
+  {w:'IPO',no:['China','Chinese','Negotiation','Support','Office'],lv:1}
 ];
 const LOCO=[
-  {w:'Isabela Seixas',no:['Hyrox','Planner','Ribeirão Preto','koda'],lv:1},
-  {w:'Mariana Pereira',no:['Bahia','fps','cookie'],lv:1},
-  {w:'Letícia Leite',no:['estag','camila','estudante'],lv:1},
-  {w:'Camila Lopes',no:['Bahia','nidec','Velocity'],lv:1},
-  {w:'João Carvalho',no:['Sourcing Excellence','zeca','mogi'],lv:1},
-  {w:'Marina Cecyn',no:['Sourcing Excellence','Jeff','bebel'],lv:1},
-  {w:'Aline Oliveira',no:['Spare Parts','Consumer Care','BB','one ball'],lv:1}
+  {w:'Isabela Seixas',no:['Hyrox','Planner','Ribeirão Preto','koda','Fitness'],lv:1},
+  {w:'Mariana Pereira',no:['Bahia','fps','cookie','Salvador','Team'],lv:1},
+  {w:'Letícia Leite',no:['estag','camila','estudante','Intern','University'],lv:1},
+  {w:'Camila Lopes',no:['Bahia','nidec','Velocity','Buyer','Team'],lv:1},
+  {w:'João Carvalho',no:['Sourcing Excellence','zeca','mogi','Analytics','Process'],lv:1},
+  {w:'Marina Cecyn',no:['Sourcing Excellence','Jeff','bebel','Project','Team'],lv:1},
+  {w:'Aline Oliveira',no:['Spare Parts','Consumer Care','BB','one ball','Aftermarket'],lv:1}
 ];
 const GSS=[
-  {w:'Galhardi',no:['Director','Commodity','Leader'],lv:1},
-  {w:'Diogo',no:['Director','PM','Leader'],lv:1},
-  {w:'Andreia',no:['Sr Manager','FPS','Leader'],lv:1},
-  {w:'Karolline Floriano',no:['Sr Manager','Leader','FPS','Raw Material'],lv:1},
-  {w:'Gabrielle Santos',no:['Sr Manager','Leader','Indirect','Sourcing Excellence'],lv:1},
-  {w:'Carina',no:['Sr Manager','Leader','PM','Sourcing Excellence'],lv:1},
-  {w:'Marcos Medeiros',no:['Sr Manager','Leader','Quality'],lv:1},
-  {w:'Rimerio',no:['Sr Manager','Leader','Indirects','NAR'],lv:1},
+  {w:'Galhardi',no:['Director','Commodity','Leader','Brazil','Procurement'],lv:1},
+  {w:'Diogo',no:['Director','PM','Leader','Project','Manager'],lv:1},
+  {w:'Andreia',no:['Sr Manager','FPS','Leader','Sourcing','Team'],lv:1},
+  {w:'Karolline Floriano',no:['Sr Manager','Leader','FPS','Raw Material','Steel'],lv:1},
+  {w:'Gabrielle Santos',no:['Sr Manager','Leader','Indirect','Sourcing Excellence','Services'],lv:1},
+  {w:'Carina',no:['Sr Manager','Leader','PM','Sourcing Excellence','Projects'],lv:1},
+  {w:'Marcos Medeiros',no:['Sr Manager','Leader','Quality','Supplier','Audit'],lv:1},
+  {w:'Rimerio',no:['Sr Manager','Leader','Indirects','NAR','North America'],lv:1},
   {w:'Patricia Matos',no:['Manager','Boss','Commodity','MPCC','Strategic Component'],lv:1},
   {w:'Aline Moro',no:['Manager','Boss','Commodity','ELME/Wiring/Gas','Strategic Component'],lv:1},
   {w:'Eloisa Bascheroto',no:['Manager','Boss','Commodity','Electronics','Strategic Component'],lv:1}
 ];
 const WORDS={
   team:TEAM,loco:LOCO,gss:GSS,
+  general:[
+    {w:'Beach',pt:'Praia',no:['Sea','Sand','Sun','Wave','Umbrella'],noPt:['Mar','Areia','Sol','Onda','Guarda-sol'],lv:1},
+    {w:'Sea',pt:'Mar',no:['Beach','Water','Salt','Ocean','Fish'],noPt:['Praia','Água','Sal','Oceano','Peixe'],lv:1},
+    {w:'Soccer',pt:'Futebol',no:['Ball','Goal','Field','Player','World Cup'],noPt:['Bola','Gol','Campo','Jogador','Copa'],lv:1},
+    {w:'Airplane',pt:'Avião',no:['Fly','Airport','Wings','Pilot','Sky'],noPt:['Voar','Aeroporto','Asas','Piloto','Céu'],lv:1},
+    {w:'Pizza',pt:'Pizza',no:['Cheese','Slice','Oven','Italian','Tomato'],noPt:['Queijo','Fatia','Forno','Italiana','Tomate'],lv:1},
+    {w:'Carnival',pt:'Carnaval',no:['Party','Parade','Samba','Costume','Holiday'],noPt:['Festa','Desfile','Samba','Fantasia','Feriado'],lv:1},
+    {w:'Smartphone',pt:'Celular',no:['Call','Screen','App','Message','Battery'],noPt:['Ligar','Tela','Aplicativo','Mensagem','Bateria'],lv:1},
+    {w:'Bicycle',pt:'Bicicleta',no:['Pedal','Wheels','Helmet','Ride','Chain'],noPt:['Pedal','Rodas','Capacete','Andar','Corrente'],lv:1},
+    {w:'Barbecue',pt:'Churrasco',no:['Meat','Grill','Fire','Charcoal','Skewer'],noPt:['Carne','Grelha','Fogo','Carvão','Espeto'],lv:1},
+    {w:'Chocolate',pt:'Chocolate',no:['Sweet','Cocoa','Milk','Easter','Bar'],noPt:['Doce','Cacau','Leite','Páscoa','Barra'],lv:1},
+    {w:'Rain',pt:'Chuva',no:['Water','Cloud','Umbrella','Wet','Storm'],noPt:['Água','Nuvem','Guarda-chuva','Molhado','Tempestade'],lv:1},
+    {w:'Sun',pt:'Sol',no:['Hot','Summer','Light','Yellow','Sky'],noPt:['Quente','Verão','Luz','Amarelo','Céu'],lv:1},
+    {w:'Dog',pt:'Cachorro',no:['Bark','Pet','Puppy','Tail','Walk'],noPt:['Latir','Animal','Filhote','Rabo','Passear'],lv:1},
+    {w:'Guitar',pt:'Violão',no:['Strings','Music','Play','Sound','Rock'],noPt:['Cordas','Música','Tocar','Som','Rock'],lv:1},
+    {w:'Hospital',pt:'Hospital',no:['Doctor','Nurse','Sick','Medicine','Emergency'],noPt:['Médico','Enfermeira','Doente','Remédio','Emergência'],lv:1},
+    {w:'Library',pt:'Biblioteca',no:['Books','Read','Quiet','Study','Shelf'],noPt:['Livros','Ler','Silêncio','Estudar','Estante'],lv:2},
+    {w:'Mountain',pt:'Montanha',no:['Climb','High','Peak','Snow','Nature'],noPt:['Escalar','Alto','Pico','Neve','Natureza'],lv:1},
+    {w:'Bridge',pt:'Ponte',no:['River','Cross','Car','Water','Connect'],noPt:['Rio','Atravessar','Carro','Água','Conectar'],lv:1},
+    {w:'Breakfast',pt:'Café da Manhã',no:['Morning','Coffee','Bread','Eat','Eggs'],noPt:['Manhã','Café','Pão','Comer','Ovos'],lv:1},
+    {w:'Sunglasses',pt:'Óculos de Sol',no:['Eyes','Beach','Summer','Light','Face'],noPt:['Olhos','Praia','Verão','Luz','Rosto'],lv:1},
+    {w:'Backpack',pt:'Mochila',no:['School','Bag','Shoulders','Carry','Travel'],noPt:['Escola','Bolsa','Ombros','Carregar','Viagem'],lv:1},
+    {w:'Rainbow',pt:'Arco-íris',no:['Colors','Rain','Sun','Sky','Seven'],noPt:['Cores','Chuva','Sol','Céu','Sete'],lv:1},
+    {w:'Birthday',pt:'Aniversário',no:['Cake','Candles','Party','Gift','Age'],noPt:['Bolo','Velas','Festa','Presente','Idade'],lv:1},
+    {w:'Traffic Jam',pt:'Trânsito',no:['Cars','Slow','Road','Horn','Rush Hour'],noPt:['Carros','Lento','Estrada','Buzina','Horário de Pico'],lv:2},
+    {w:'Ice Cream',pt:'Sorvete',no:['Cold','Cone','Flavor','Summer','Dessert'],noPt:['Gelado','Casquinha','Sabor','Verão','Sobremesa'],lv:1},
+    {w:'Coffee',pt:'Café',no:['Cup','Hot','Beans','Morning','Caffeine'],noPt:['Xícara','Quente','Grão','Manhã','Cafeína'],lv:1},
+    {w:'Waterfall',pt:'Cachoeira',no:['Water','River','Rocks','Nature','Fall'],noPt:['Água','Rio','Pedras','Natureza','Queda'],lv:1},
+    {w:'Airport',pt:'Aeroporto',no:['Plane','Flight','Luggage','Gate','Boarding'],noPt:['Avião','Voo','Mala','Portão','Embarque'],lv:1},
+    {w:'Supermarket',pt:'Supermercado',no:['Cart','Groceries','Food','Cashier','Aisle'],noPt:['Carrinho','Compras','Comida','Caixa','Corredor'],lv:1},
+    {w:'Swimming Pool',pt:'Piscina',no:['Water','Swim','Summer','Blue','Chlorine'],noPt:['Água','Nadar','Verão','Azul','Cloro'],lv:1},
+    {w:'Desert',pt:'Deserto',no:['Sand','Dry','Camel','Hot','Oasis'],noPt:['Areia','Seco','Camelo','Quente','Oásis'],lv:1},
+    {w:'Volcano',pt:'Vulcão',no:['Lava','Erupt','Mountain','Ash','Fire'],noPt:['Lava','Erupção','Montanha','Cinzas','Fogo'],lv:2},
+    {w:'Telescope',pt:'Telescópio',no:['Stars','Space','Moon','Look','Planet'],noPt:['Estrelas','Espaço','Lua','Olhar','Planeta'],lv:2},
+    {w:'Headphones',pt:'Fones de Ouvido',no:['Music','Ears','Listen','Sound','Wireless'],noPt:['Música','Ouvidos','Ouvir','Som','Sem fio'],lv:1},
+    {w:'Camera',pt:'Câmera',no:['Photo','Picture','Lens','Flash','Smile'],noPt:['Foto','Imagem','Lente','Flash','Sorriso'],lv:1},
+    {w:'Refrigerator',pt:'Geladeira',no:['Cold','Food','Kitchen','Freezer','Door'],noPt:['Gelado','Comida','Cozinha','Congelador','Porta'],lv:1},
+    {w:'Pillow',pt:'Travesseiro',no:['Bed','Sleep','Head','Soft','Dream'],noPt:['Cama','Dormir','Cabeça','Macio','Sonho'],lv:1},
+    {w:'Toothbrush',pt:'Escova de Dentes',no:['Paste','Mouth','Clean','Morning','Bathroom'],noPt:['Pasta','Boca','Limpar','Manhã','Banheiro'],lv:1},
+    {w:'Calendar',pt:'Calendário',no:['Days','Months','Year','Date','Week'],noPt:['Dias','Meses','Ano','Data','Semana'],lv:1},
+    {w:'Compass',pt:'Bússola',no:['North','Direction','Map','Lost','Needle'],noPt:['Norte','Direção','Mapa','Perdido','Agulha'],lv:2},
+    {w:'Hammock',pt:'Rede de Descanso',no:['Swing','Sleep','Trees','Beach','Relax'],noPt:['Balançar','Dormir','Árvores','Praia','Relaxar'],lv:1},
+    {w:'Subway',pt:'Metrô',no:['Train','Underground','Station','Ticket','Track'],noPt:['Trem','Subterrâneo','Estação','Bilhete','Trilho'],lv:1},
+    {w:'Bakery',pt:'Padaria',no:['Bread','Cake','Flour','Morning','Oven'],noPt:['Pão','Bolo','Farinha','Manhã','Forno'],lv:1},
+    {w:'Staircase',pt:'Escada',no:['Steps','Up','Down','Floor','Climb'],noPt:['Degraus','Subir','Descer','Andar','Escalar'],lv:1},
+    {w:'Mirror',pt:'Espelho',no:['Reflection','Glass','Look','Face','Bathroom'],noPt:['Reflexo','Vidro','Olhar','Rosto','Banheiro'],lv:1},
+    {w:'Suitcase',pt:'Mala de Viagem',no:['Travel','Clothes','Pack','Wheels','Airport'],noPt:['Viajar','Roupas','Arrumar','Rodinhas','Aeroporto'],lv:1},
+    {w:'Island',pt:'Ilha',no:['Ocean','Water','Beach','Sand','Surrounded'],noPt:['Oceano','Água','Praia','Areia','Cercada'],lv:1},
+    {w:'Campfire',pt:'Fogueira',no:['Fire','Wood','Camping','Night','Smoke'],noPt:['Fogo','Madeira','Acampamento','Noite','Fumaça'],lv:1},
+    {w:'Umbrella',pt:'Guarda-chuva',no:['Rain','Wet','Open','Water','Handle'],noPt:['Chuva','Molhado','Abrir','Água','Cabo'],lv:1},
+    {w:'Surfboard',pt:'Prancha de Surfe',no:['Waves','Ocean','Beach','Balance','Stand'],noPt:['Ondas','Mar','Praia','Equilíbrio','Em pé'],lv:1},
+    {w:'Lighthouse',pt:'Farol',no:['Ocean','Light','Ships','Coast','Tower'],noPt:['Oceano','Luz','Navios','Costa','Torre'],lv:1},
+    {w:'Submarine',pt:'Submarino',no:['Underwater','Ocean','Navy','Dive','Periscope'],noPt:['Debaixo d’água','Oceano','Marinha','Mergulhar','Periscópio'],lv:1},
+    {w:'Anchor',pt:'Âncora',no:['Ship','Heavy','Ocean','Bottom','Metal'],noPt:['Navio','Pesada','Oceano','Fundo','Metal'],lv:1},
+    {w:'Cactus',pt:'Cacto',no:['Desert','Spikes','Plant','Water','Green'],noPt:['Deserto','Espinhos','Planta','Água','Verde'],lv:1},
+    {w:'Tornado',pt:'Tornado',no:['Wind','Storm','Spin','Funnel','Twister'],noPt:['Vento','Tempestade','Girar','Funil','Furacão'],lv:1},
+    {w:'Avalanche',pt:'Avalanche',no:['Snow','Mountain','Fall','Slide','Winter'],noPt:['Neve','Montanha','Cair','Deslizar','Inverno'],lv:2},
+    {w:'Glacier',pt:'Geleira',no:['Ice','Cold','Ocean','Arctic','Titanic'],noPt:['Gelo','Frio','Oceano','Ártico','Titanic'],lv:2},
+    {w:'Cave',pt:'Caverna',no:['Dark','Bats','Rock','Underground','Bear'],noPt:['Escuro','Morcegos','Pedra','Subterrâneo','Urso'],lv:1},
+    {w:'Bridge',pt:'Viaduto',no:['Overpass','Cars','City','Road','Traffic'],noPt:['Ponte','Carros','Cidade','Estrada','Trânsito'],lv:1},
+    {w:'Elevator',pt:'Elevador',no:['Floors','Button','Up','Down','Building'],noPt:['Andares','Botão','Subir','Descer','Prédio'],lv:1},
+    {w:'Escalator',pt:'Escada Rolante',no:['Mall','Steps','Move','Stairs','Up'],noPt:['Shopping','Degraus','Mover','Escada','Subir'],lv:1},
+    {w:'Luggage',pt:'Bagagem',no:['Airport','Suitcase','Flight','Bags','Check-in'],noPt:['Aeroporto','Mala','Voo','Bolsas','Despachar'],lv:1},
+    {w:'Wallet',pt:'Carteira',no:['Money','Cards','Pocket','Leather','ID'],noPt:['Dinheiro','Cartões','Bolso','Couro','Documento'],lv:1},
+    {w:'Keychain',pt:'Chaveiro',no:['Keys','Door','Ring','Pocket','Lock'],noPt:['Chaves','Porta','Argola','Bolso','Fechadura'],lv:1},
+    {w:'Flashlight',pt:'Lanterna',no:['Dark','Battery','Light','Beam','Night'],noPt:['Escuro','Pilha','Luz','Feixe','Noite'],lv:1},
+    {w:'Alarm Clock',pt:'Despertador',no:['Morning','Wake Up','Ring','Time','Bed'],noPt:['Manhã','Acordar','Tocar','Hora','Cama'],lv:1},
+    {w:'Sunglasses',pt:'Protetor Solar',no:['Sunscreen','Beach','Skin','Burn','Summer'],noPt:['Sol','Praia','Pele','Queimar','Verão'],lv:1},
+    {w:'Sandcastle',pt:'Castelo de Areia',no:['Beach','Bucket','Shovel','Ocean','Build'],noPt:['Praia','Balde','Pá','Mar','Construir'],lv:1},
+    {w:'Seashell',pt:'Concha do Mar',no:['Beach','Sand','Ocean','Listen','Pearl'],noPt:['Praia','Areia','Mar','Ouvir','Pérola'],lv:1},
+    {w:'Jellyfish',pt:'Água-Viva',no:['Ocean','Sting','Tentacles','Transparent','Swim'],noPt:['Mar','Queimar','Tentáculos','Transparente','Nadar'],lv:1}
+  ],
+  food:[
+    {w:'Sushi',pt:'Sushi',no:['Japanese','Raw Fish','Rice','Roll','Chopsticks'],noPt:['Japonês','Peixe Cru','Arroz','Enrolado','Hashi'],lv:1},
+    {w:'Lasagna',pt:'Lasanha',no:['Pasta','Layers','Cheese','Oven','Italian'],noPt:['Massa','Camadas','Queijo','Forno','Italiana'],lv:1},
+    {w:'Hamburger',pt:'Hambúrguer',no:['Bun','Meat','Cheese','Fast Food','Fries'],noPt:['Pão','Carne','Queijo','Lanche','Batata Frita'],lv:1},
+    {w:'French Fries',pt:'Batata Frita',no:['Potato','Oil','Salt','Ketchup','Crispy'],noPt:['Batata','Óleo','Sal','Ketchup','Crocante'],lv:1},
+    {w:'Brigadeiro',pt:'Brigadeiro',no:['Chocolate','Condensed Milk','Party','Sprinkles','Sweet'],noPt:['Chocolate','Leite Condensado','Festa','Granulado','Doce'],lv:1},
+    {w:'Feijoada',pt:'Feijoada',no:['Black Beans','Pork','Brazil','Saturday','Rice'],noPt:['Feijão Preto','Porco','Brasil','Sábado','Arroz'],lv:1},
+    {w:'Pão de Queijo',pt:'Pão de Queijo',no:['Cheese','Minas','Bread','Breakfast','Warm'],noPt:['Queijo','Minas','Pão','Café da Manhã','Quentinho'],lv:1},
+    {w:'Coxinha',pt:'Coxinha',no:['Chicken','Fried','Dough','Snack','Party'],noPt:['Frango','Frita','Massa','Salgado','Festa'],lv:1},
+    {w:'Pastel',pt:'Pastel',no:['Market','Fried','Cheese','Cane Juice','Crispy'],noPt:['Feira','Frito','Queijo','Caldo de Cana','Crocante'],lv:1},
+    {w:'Açaí',pt:'Açaí',no:['Purple','Bowl','Granola','Banana','Cold'],noPt:['Roxo','Tigela','Granola','Banana','Gelado'],lv:1},
+    {w:'Tacos',pt:'Tacos',no:['Mexican','Tortilla','Spicy','Salsa','Meat'],noPt:['Mexicano','Tortilha','Apimentado','Molho','Carne'],lv:1},
+    {w:'Croissant',pt:'Croissant',no:['French','Butter','Bakery','Pastry','Breakfast'],noPt:['Francês','Manteiga','Padaria','Massa','Café da Manhã'],lv:1},
+    {w:'Pancakes',pt:'Panquecas',no:['Breakfast','Syrup','Butter','Stack','Flour'],noPt:['Café da Manhã','Calda','Manteiga','Pilha','Farinha'],lv:1},
+    {w:'Avocado',pt:'Abacate',no:['Green','Guacamole','Fruit','Pit','Toast'],noPt:['Verde','Guacamole','Fruta','Caroço','Torrada'],lv:1},
+    {w:'Watermelon',pt:'Melancia',no:['Red','Seeds','Summer','Green','Fruit'],noPt:['Vermelha','Sementes','Verão','Verde','Fruta'],lv:1},
+    {w:'Pineapple',pt:'Abacaxi',no:['Yellow','Crown','Tropical','Fruit','Spiky'],noPt:['Amarelo','Coroa','Tropical','Fruta','Casca'],lv:1},
+    {w:'Strawberry',pt:'Morango',no:['Red','Sweet','Seeds','Fruit','Cream'],noPt:['Vermelho','Doce','Sementes','Fruta','Creme'],lv:1},
+    {w:'Banana',pt:'Banana',no:['Yellow','Peel','Monkey','Fruit','Potassium'],noPt:['Amarela','Casca','Macaco','Fruta','Potássio'],lv:1},
+    {w:'Coconut',pt:'Coco',no:['Water','Beach','Palm Tree','White','Shell'],noPt:['Água','Praia','Coqueiro','Branco','Casca'],lv:1},
+    {w:'Lemonade',pt:'Limonada',no:['Lemon','Sour','Sugar','Drink','Ice'],noPt:['Limão','Azedo','Açúcar','Bebida','Gelo'],lv:1},
+    {w:'Milkshake',pt:'Milk-shake',no:['Ice Cream','Straw','Milk','Chocolate','Blender'],noPt:['Sorvete','Canudo','Leite','Chocolate','Liquidificador'],lv:1},
+    {w:'Cappuccino',pt:'Cappuccino',no:['Coffee','Foam','Milk','Cinnamon','Cup'],noPt:['Café','Espuma','Leite','Canela','Xícara'],lv:1},
+    {w:'Smoothie',pt:'Vitamina de Frutas',no:['Blender','Fruit','Milk','Drink','Healthy'],noPt:['Liquidificador','Fruta','Leite','Bebida','Saudável'],lv:1},
+    {w:'Popcorn',pt:'Pipoca Salgada',no:['Corn','Movie','Salt','Butter','Microwave'],noPt:['Milho','Filme','Sal','Manteiga','Micro-ondas'],lv:1},
+    {w:'Hot Dog',pt:'Cachorro-Quente',no:['Sausage','Bun','Mustard','Ketchup','Street'],noPt:['Salsicha','Pão','Mostarda','Ketchup','Rua'],lv:1},
+    {w:'Omelet',pt:'Omelete',no:['Eggs','Pan','Cheese','Breakfast','Beat'],noPt:['Ovos','Frigideira','Queijo','Café da Manhã','Bater'],lv:1},
+    {w:'Spaghetti',pt:'Espaguete',no:['Pasta','Noodles','Sauce','Fork','Italian'],noPt:['Macarrão','Fios','Molho','Garfo','Italiano'],lv:1},
+    {w:'Ravioli',pt:'Ravióli',no:['Pasta','Stuffed','Cheese','Italian','Squares'],noPt:['Massa','Recheado','Queijo','Italiano','Quadrados'],lv:2},
+    {w:'Risotto',pt:'Risoto',no:['Rice','Creamy','Italian','Broth','Mushroom'],noPt:['Arroz','Cremoso','Italiano','Caldo','Cogumelo'],lv:2},
+    {w:'Fondue',pt:'Fondue',no:['Cheese','Chocolate','Melt','Winter','Fork'],noPt:['Queijo','Chocolate','Derreter','Inverno','Garfo'],lv:1},
+    {w:'Cheesecake',pt:'Cheesecake',no:['Cream Cheese','Dessert','Berry','Crust','Cake'],noPt:['Cream Cheese','Sobremesa','Frutas Vermelhas','Base','Torta'],lv:1},
+    {w:'Brownie',pt:'Brownie',no:['Chocolate','Square','Fudge','Bake','Walnut'],noPt:['Chocolate','Quadrado','Assar','Nozes','Doce'],lv:1},
+    {w:'Donut',pt:'Rosquinha',no:['Hole','Glaze','Sweet','Fried','Homer Simpson'],noPt:['Furo','Cobertura','Doce','Frita','Homer Simpson'],lv:1},
+    {w:'Churros',pt:'Churros',no:['Dulce de Leche','Cinnamon','Sugar','Fried','Spanish'],noPt:['Doce de Leite','Canela','Açúcar','Frito','Espanhol'],lv:1},
+    {w:'Paella',pt:'Paella',no:['Spanish','Rice','Seafood','Saffron','Pan'],noPt:['Espanhola','Arroz','Frutos do Mar','Açafrão','Panela'],lv:2},
+    {w:'Ceviche',pt:'Ceviche',no:['Peru','Raw Fish','Lime','Onion','Citrus'],noPt:['Peru','Peixe Cru','Limão','Cebola','Cítrico'],lv:2},
+    {w:'Guacamole',pt:'Guacamole',no:['Avocado','Mexican','Lime','Nachos','Green'],noPt:['Abacate','Mexicano','Limão','Nachos','Verde'],lv:1},
+    {w:'Hummus',pt:'Homus',no:['Chickpeas','Tahini','Middle East','Dip','Garlic'],noPt:['Grão-de-bico','Tahine','Árabe','Pasta','Alho'],lv:2},
+    {w:'Kebab',pt:'Espetinho',no:['Meat','Skewer','Grill','Barbecue','Stick'],noPt:['Carne','Espeto','Grelha','Churrasco','Palito'],lv:1},
+    {w:'Honey',pt:'Mel',no:['Bee','Sweet','Yellow','Hive','Jar'],noPt:['Abelha','Doce','Amarelo','Colmeia','Pote'],lv:1},
+    {w:'Peanut Butter',pt:'Pasta de Amendoim',no:['Peanuts','Jelly','Spread','Bread','Jar'],noPt:['Amendoim','Geleia','Passar','Pão','Pote'],lv:1},
+    {w:'Garlic Bread',pt:'Pão de Alho',no:['Barbecue','Butter','Bread','Oven','Italian'],noPt:['Churrasco','Manteiga','Pão','Forno','Italiano'],lv:1},
+    {w:'Caesar Salad',pt:'Salada Caesar',no:['Lettuce','Croutons','Chicken','Parmesan','Dressing'],noPt:['Alface','Croutons','Frango','Parmesão','Molho'],lv:1},
+    {w:'French Toast',pt:'Rabanada',no:['Bread','Egg','Cinnamon','Christmas','Milk'],noPt:['Pão','Ovo','Canela','Natal','Leite'],lv:1},
+    {w:'Cotton Candy',pt:'Algodão-Doce',no:['Sugar','Pink','Fair','Stick','Fluffy'],noPt:['Açúcar','Rosa','Parque','Palito','Fofo'],lv:1},
+    {w:'Popsicle',pt:'Picolé',no:['Stick','Frozen','Ice','Summer','Flavor'],noPt:['Palito','Congelado','Gelo','Verão','Sabor'],lv:1},
+    {w:'Caipirinha',pt:'Caipirinha',no:['Lime','Cachaça','Sugar','Ice','Brazil'],noPt:['Limão','Cachaça','Açúcar','Gelo','Brasil'],lv:1},
+    {w:'Sparkling Water',pt:'Água com Gás',no:['Bubbles','Drink','Bottle','Lemon','Thirst'],noPt:['Bolhas','Bebida','Garrafa','Limão','Sede'],lv:1},
+    {w:'Orange Juice',pt:'Suco de Laranja',no:['Breakfast','Fruit','Squeeze','Glass','Vitamin C'],noPt:['Café da Manhã','Fruta','Espremer','Copo','Vitamina C'],lv:1},
+    {w:'Green Tea',pt:'Chá Verde',no:['Leaves','Hot','Cup','Japanese','Healthy'],noPt:['Folhas','Quente','Xícara','Japonês','Saudável'],lv:1}
+  ],
   xmas:[
-    {w:'Secret Santa',no:['Gift','Draw','Anonymous','Christmas','Name'],lv:1},
-    {w:'Santa Claus',no:['Beard','Red','Sleigh','North Pole','Ho Ho Ho'],lv:1},
-    {w:'Reindeer',no:['Rudolph','Sleigh','Antlers','Nose','Fly'],lv:1},
-    {w:'Christmas Tree',no:['Ornaments','Star','Pine','Lights','Presents'],lv:1},
-    {w:'Snowman',no:['Carrot','Cold','White','Frosty','Scarf'],lv:1},
-    {w:'Gingerbread',no:['Cookie','House','Spice','Bake','Man'],lv:1},
-    {w:'Mistletoe',no:['Kiss','Hang','Plant','Holiday','Under'],lv:2},
-    {w:'Chimney',no:['Roof','Fireplace','Smoke','Santa','Climb'],lv:1},
-    {w:'Candy Cane',no:['Stripes','Peppermint','Red','White','Hook'],lv:1},
-    {w:'Fireplace',no:['Warm','Logs','Stockings','Chimney','Burn'],lv:2},
-    {w:'Eggnog',no:['Drink','Milk','Nutmeg','Holiday','Cup'],lv:2},
-    {w:'North Pole',no:['Cold','Santa','Elves','Workshop','Arctic'],lv:1},
-    {w:'Sleigh',no:['Snow','Santa','Reindeer','Ride','Bells'],lv:1},
-    {w:'Elf',no:['Small','Workshop','Toys','Helper','Pointy Ears'],lv:1},
-    {w:'Nutcracker',no:['Ballet','Soldier','Wooden','Walnut','Christmas'],lv:2},
-    {w:'Stocking',no:['Sock','Hang','Fireplace','Small Gifts','Coal'],lv:1}
+    {w:'Secret Santa',pt:'Amigo Secreto',no:['Gift','Draw','Anonymous','Christmas','Name'],noPt:['Presente','Sorteio','Anônimo','Natal','Nome'],lv:1},
+    {w:'Santa Claus',pt:'Papai Noel',no:['Beard','Red','Sleigh','North Pole','Ho Ho Ho'],noPt:['Barba','Vermelho','Trenó','Polo Norte','Ho Ho Ho'],lv:1},
+    {w:'Reindeer',pt:'Rena',no:['Rudolph','Sleigh','Antlers','Nose','Fly'],noPt:['Rudolph','Trenó','Chifres','Nariz','Voar'],lv:1},
+    {w:'Christmas Tree',pt:'Árvore de Natal',no:['Ornaments','Star','Pine','Lights','Presents'],noPt:['Enfeites','Estrela','Pinheiro','Luzes','Presentes'],lv:1},
+    {w:'Snowman',pt:'Boneco de Neve',no:['Carrot','Cold','White','Frosty','Scarf'],noPt:['Cenoura','Frio','Branco','Gelo','Cachecol'],lv:1},
+    {w:'Gingerbread',pt:'Biscoito de Gengibre',no:['Cookie','House','Spice','Bake','Man'],noPt:['Biscoito','Casa','Tempero','Assar','Boneco'],lv:1},
+    {w:'Mistletoe',pt:'Visco',no:['Kiss','Hang','Plant','Holiday','Under'],noPt:['Beijo','Pendurar','Planta','Festa','Embaixo'],lv:2},
+    {w:'Chimney',pt:'Chaminé',no:['Roof','Fireplace','Smoke','Santa','Climb'],noPt:['Telhado','Lareira','Fumaça','Papai Noel','Descer'],lv:1},
+    {w:'Candy Cane',pt:'Bengala Doce',no:['Stripes','Peppermint','Red','White','Hook'],noPt:['Listras','Hortelã','Vermelho','Branco','Gancho'],lv:1},
+    {w:'Fireplace',pt:'Lareira',no:['Warm','Logs','Stockings','Chimney','Burn'],noPt:['Quente','Lenha','Meias','Chaminé','Fogo'],lv:2},
+    {w:'Panettone',pt:'Panetone',no:['Christmas','Fruit','Chocolate','Bread','December'],noPt:['Natal','Frutas','Chocolate','Pão','Dezembro'],lv:1},
+    {w:'North Pole',pt:'Polo Norte',no:['Cold','Santa','Elves','Workshop','Arctic'],noPt:['Frio','Papai Noel','Duendes','Oficina','Ártico'],lv:1},
+    {w:'Sleigh',pt:'Trenó',no:['Snow','Santa','Reindeer','Ride','Bells'],noPt:['Neve','Papai Noel','Renas','Andar','Sinos'],lv:1},
+    {w:'Elf',pt:'Duende',no:['Small','Workshop','Toys','Helper','Pointy Ears'],noPt:['Pequeno','Oficina','Brinquedos','Ajudante','Orelhas'],lv:1},
+    {w:'Nutcracker',pt:'Quebra-Nozes',no:['Ballet','Soldier','Wooden','Walnut','Christmas'],noPt:['Balé','Soldado','Madeira','Nozes','Natal'],lv:2},
+    {w:'Stocking',pt:'Meia de Natal',no:['Sock','Hang','Fireplace','Small Gifts','Coal'],noPt:['Meia','Pendurar','Lareira','Presentes','Carvão'],lv:1},
+    {w:'Christmas Eve',pt:'Véspera de Natal',no:['December','Night','Dinner','Midnight','Family'],noPt:['Dezembro','Noite','Ceia','Meia-noite','Família'],lv:1},
+    {w:'Wreath',pt:'Guirlanda',no:['Door','Round','Green','Hang','Christmas'],noPt:['Porta','Redonda','Verde','Pendurar','Natal'],lv:1},
+    {w:'Jingle Bells',pt:'Sinos de Natal',no:['Song','Ring','Sleigh','Music','Christmas'],noPt:['Música','Tocar','Trenó','Canção','Natal'],lv:1},
+    {w:'New Year',pt:'Ano Novo',no:['Fireworks','January','Champagne','Midnight','Countdown'],noPt:['Fogos','Janeiro','Champanhe','Meia-noite','Contagem'],lv:1},
+    {w:'Christmas Lights',pt:'Pisca-Pisca',no:['Tree','Blink','Colors','Cord','Decorate'],noPt:['Árvore','Piscar','Cores','Fio','Decorar'],lv:1},
+    {w:'Christmas Dinner',pt:'Ceia de Natal',no:['Turkey','Family','Eat','Table','December'],noPt:['Peru','Família','Comer','Mesa','Dezembro'],lv:1},
+    {w:'Gift Wrap',pt:'Papel de Presente',no:['Box','Ribbon','Paper','Tape','Surprise'],noPt:['Caixa','Laço','Papel','Fita','Surpresa'],lv:1},
+    {w:'Snowflake',pt:'Floco de Neve',no:['Winter','Ice','White','Cold','Unique'],noPt:['Inverno','Gelo','Branco','Frio','Único'],lv:1},
+    {w:'Hot Chocolate',pt:'Chocolate Quente',no:['Mug','Marshmallow','Winter','Milk','Warm'],noPt:['Caneca','Marshmallow','Inverno','Leite','Quente'],lv:1},
+    {w:'Christmas Carol',pt:'Canção Natalina',no:['Sing','Music','Choir','Song','Holiday'],noPt:['Cantar','Música','Coral','Canção','Natal'],lv:1},
+    {w:'Champagne',pt:'Champanhe',no:['Toast','Bubbles','New Year','Bottle','Celebrate'],noPt:['Brinde','Bolhas','Ano Novo','Garrafa','Comemorar'],lv:1},
+    {w:'Wish List',pt:'Lista de Desejos',no:['Santa','Letter','Gifts','Ask','Want'],noPt:['Papai Noel','Carta','Presentes','Pedir','Querer'],lv:1},
+    {w:'Star of Bethlehem',pt:'Estrela de Belém',no:['Tree Top','Sky','Bright','Three Kings','Guide'],noPt:['Topo da Árvore','Céu','Brilho','Reis Magos','Guia'],lv:2},
+    {w:'Ugly Sweater',pt:'Suéter de Natal',no:['Clothes','Knit','Funny','Winter','Reindeer'],noPt:['Roupa','Tricô','Engraçado','Inverno','Rena'],lv:1}
   ],
   office:[
-    {w:'Spreadsheet',no:['Excel','Cells','Rows','Columns','Formula'],lv:1},
-    {w:'Coffee Break',no:['Mug','Espresso','Pause','Tired','Kitchen'],lv:1},
-    {w:'Deadline',no:['Late','Due Date','Finish','Urgent','Calendar'],lv:1},
-    {w:'Video Call',no:['Camera','Mute','Screen','Zoom','Teams'],lv:1},
-    {w:'Mute Button',no:['Microphone','Talk','Silent','Call','Unmute'],lv:1},
-    {w:'Out of Office',no:['Vacation','Email','Auto-Reply','Away','Holiday'],lv:1},
-    {w:'Presentation',no:['Slides','PowerPoint','Deck','Speak','Screen'],lv:1},
-    {w:'Brainstorm',no:['Ideas','Team','Whiteboard','Think','Session'],lv:2},
-    {w:'Keyboard',no:['Type','Keys','Computer','Spacebar','Letters'],lv:1},
-    {w:'Inbox Zero',no:['Email','Empty','Unread','Messages','Clean'],lv:2},
-    {w:'Quarter End',no:['Close','Target','Numbers','Three Months','Report'],lv:2},
-    {w:'Team Lunch',no:['Eat','Restaurant','Colleagues','Noon','Food'],lv:1},
-    {w:'Password',no:['Login','Secret','Type','Reset','Account'],lv:1},
-    {w:'Sticky Note',no:['Post-it','Yellow','Paper','Desk','Reminder'],lv:1},
-    {w:'Wi-Fi',no:['Internet','Signal','Router','Connect','Wireless'],lv:1}
+    {w:'Spreadsheet',pt:'Planilha',no:['Excel','Cells','Rows','Columns','Formula'],noPt:['Excel','Células','Linhas','Colunas','Fórmula'],lv:1},
+    {w:'Coffee Break',pt:'Pausa para o Café',no:['Mug','Espresso','Pause','Tired','Kitchen'],noPt:['Caneca','Expresso','Pausa','Cansado','Copa'],lv:1},
+    {w:'Deadline',pt:'Prazo Final',no:['Late','Due Date','Finish','Urgent','Calendar'],noPt:['Atrasado','Data','Terminar','Urgente','Calendário'],lv:1},
+    {w:'Video Call',pt:'Chamada de Vídeo',no:['Camera','Mute','Screen','Zoom','Teams'],noPt:['Câmera','Mudo','Tela','Zoom','Teams'],lv:1},
+    {w:'Mute Button',pt:'Botão Mudo',no:['Microphone','Talk','Silent','Call','Unmute'],noPt:['Microfone','Falar','Silêncio','Reunião','Ativar Som'],lv:1},
+    {w:'Out of Office',pt:'Fora do Escritório',no:['Vacation','Email','Auto-Reply','Away','Holiday'],noPt:['Férias','E-mail','Resposta Automática','Ausente','Feriado'],lv:1},
+    {w:'Presentation',pt:'Apresentação',no:['Slides','PowerPoint','Deck','Speak','Screen'],noPt:['Slides','PowerPoint','Arquivo','Falar','Tela'],lv:1},
+    {w:'Brainstorm',pt:'Chuva de Ideias',no:['Ideas','Team','Whiteboard','Think','Session'],noPt:['Ideias','Time','Quadro','Pensar','Sessão'],lv:2},
+    {w:'Keyboard',pt:'Teclado',no:['Type','Keys','Computer','Spacebar','Letters'],noPt:['Digitar','Teclas','Computador','Espaço','Letras'],lv:1},
+    {w:'Inbox Zero',pt:'Caixa de Entrada Zerada',no:['Email','Empty','Unread','Messages','Clean'],noPt:['E-mail','Vazia','Não lidas','Mensagens','Limpa'],lv:2},
+    {w:'Quarter End',pt:'Fechamento do Trimestre',no:['Close','Target','Numbers','Three Months','Report'],noPt:['Fechar','Meta','Números','Três Meses','Relatório'],lv:2},
+    {w:'Team Lunch',pt:'Almoço do Time',no:['Eat','Restaurant','Colleagues','Noon','Food'],noPt:['Comer','Restaurante','Colegas','Meio-dia','Comida'],lv:1},
+    {w:'Password',pt:'Senha',no:['Login','Secret','Type','Reset','Account'],noPt:['Login','Secreta','Digitar','Redefinir','Conta'],lv:1},
+    {w:'Sticky Note',pt:'Post-it',no:['Post-it','Yellow','Paper','Desk','Reminder'],noPt:['Adesivo','Amarelo','Papel','Mesa','Lembrete'],lv:1},
+    {w:'Wi-Fi',pt:'Wi-Fi',no:['Internet','Signal','Router','Connect','Wireless'],noPt:['Internet','Sinal','Roteador','Conectar','Sem fio'],lv:1},
+    {w:'Supplier',pt:'Fornecedor',no:['Buy','Contract','Factory','Price','Negotiation'],noPt:['Comprar','Contrato','Fábrica','Preço','Negociação'],lv:1},
+    {w:'Cost Saving',pt:'Redução de Custo',no:['Money','Budget','Target','Reduce','Procurement'],noPt:['Dinheiro','Orçamento','Meta','Reduzir','Compras'],lv:2},
+    {w:'Home Office',pt:'Trabalho Remoto',no:['House','Remote','Computer','Chair','Online'],noPt:['Casa','Remoto','Computador','Cadeira','Online'],lv:1},
+    {w:'Meeting',pt:'Reunião',no:['Calendar','Invite','Agenda','Talk','Room'],noPt:['Agenda','Convite','Pauta','Conversar','Sala'],lv:1},
+    {w:'Promotion',pt:'Promoção',no:['Salary','Career','Boss','New Role','Grow'],noPt:['Salário','Carreira','Chefe','Cargo','Crescer'],lv:1},
+    {w:'Contract',pt:'Contrato',no:['Sign','Legal','Agreement','Terms','Document'],noPt:['Assinar','Jurídico','Acordo','Termos','Documento'],lv:1},
+    {w:'Budget',pt:'Orçamento',no:['Money','Finance','Plan','Spend','Limit'],noPt:['Dinheiro','Finanças','Plano','Gastar','Limite'],lv:1},
+    {w:'Share Screen',pt:'Compartilhar Tela',no:['Call','Show','Window','Slide','Presentation'],noPt:['Chamada','Mostrar','Janela','Slide','Apresentação'],lv:1},
+    {w:'Dashboard',pt:'Painel de Indicadores',no:['Charts','Data','KPI','Numbers','Report'],noPt:['Gráficos','Dados','KPI','Números','Relatório'],lv:2},
+    {w:'Onboarding',pt:'Integração de Novos',no:['New Hire','Welcome','Training','First Day','HR'],noPt:['Novo Contratado','Boas-vindas','Treinamento','Primeiro Dia','RH'],lv:2},
+    {w:'Invoice',pt:'Nota Fiscal',no:['Payment','Bill','Tax','Supplier','Number'],noPt:['Pagamento','Conta','Imposto','Fornecedor','Número'],lv:1},
+    {w:'Feedback',pt:'Feedback',no:['Review','Opinion','Improve','Manager','Talk'],noPt:['Avaliação','Opinião','Melhorar','Gestor','Conversar'],lv:1},
+    {w:'Printer',pt:'Impressora',no:['Paper','Ink','Print','Scan','Office'],noPt:['Papel','Tinta','Imprimir','Escanear','Escritório'],lv:1},
+    {w:'Business Trip',pt:'Viagem a Trabalho',no:['Flight','Hotel','Expense','Client','Airport'],noPt:['Voo','Hotel','Despesa','Cliente','Aeroporto'],lv:1},
+    {w:'Follow-up',pt:'Acompanhamento',no:['Email','Check','Status','Remind','Update'],noPt:['E-mail','Checar','Status','Lembrar','Atualizar'],lv:1}
   ],
   fun:[
-    {w:'Karaoke',no:['Sing','Microphone','Lyrics','Song','Bar'],lv:1},
-    {w:'Popcorn',no:['Movie','Butter','Corn','Cinema','Bucket'],lv:1},
-    {w:'Time Travel',no:['Future','Past','Machine','DeLorean','Clock'],lv:2},
-    {w:'Superhero',no:['Cape','Powers','Save','Villain','Marvel'],lv:1},
-    {w:'Passport',no:['Travel','Airport','Country','Stamp','Border'],lv:1},
-    {w:'Roller Coaster',no:['Theme Park','Fast','Scream','Track','Loop'],lv:1},
-    {w:'Board Game',no:['Dice','Cards','Table','Turn','Win'],lv:1},
-    {w:'Fireworks',no:['Sky','New Year','Explode','Colors','Loud'],lv:1},
-    {w:'Karaoke Duet',no:['Two','Sing','Together','Song','Stage'],lv:2},
-    {w:'Plot Twist',no:['Story','Surprise','Ending','Movie','Unexpected'],lv:2},
-    {w:'Jet Lag',no:['Flight','Time Zone','Tired','Sleep','Travel'],lv:2},
-    {w:'Playlist',no:['Songs','Music','Spotify','Shuffle','Listen'],lv:1}
+    {w:'Karaoke',pt:'Karaokê',no:['Sing','Microphone','Lyrics','Song','Bar'],noPt:['Cantar','Microfone','Letra','Música','Bar'],lv:1},
+    {w:'Popcorn',pt:'Pipoca',no:['Movie','Butter','Corn','Cinema','Bucket'],noPt:['Filme','Manteiga','Milho','Cinema','Balde'],lv:1},
+    {w:'Time Travel',pt:'Viagem no Tempo',no:['Future','Past','Machine','DeLorean','Clock'],noPt:['Futuro','Passado','Máquina','DeLorean','Relógio'],lv:2},
+    {w:'Superhero',pt:'Super-Herói',no:['Cape','Powers','Save','Villain','Marvel'],noPt:['Capa','Poderes','Salvar','Vilão','Marvel'],lv:1},
+    {w:'Passport',pt:'Passaporte',no:['Travel','Airport','Country','Stamp','Border'],noPt:['Viajar','Aeroporto','País','Carimbo','Fronteira'],lv:1},
+    {w:'Roller Coaster',pt:'Montanha-Russa',no:['Theme Park','Fast','Scream','Track','Loop'],noPt:['Parque','Rápido','Gritar','Trilho','Looping'],lv:1},
+    {w:'Board Game',pt:'Jogo de Tabuleiro',no:['Dice','Cards','Table','Turn','Win'],noPt:['Dados','Cartas','Mesa','Vez','Vencer'],lv:1},
+    {w:'Fireworks',pt:'Fogos de Artifício',no:['Sky','New Year','Explode','Colors','Loud'],noPt:['Céu','Ano Novo','Explodir','Cores','Barulho'],lv:1},
+    {w:'Karaoke Duet',pt:'Dueto no Karaokê',no:['Two','Sing','Together','Song','Stage'],noPt:['Dois','Cantar','Juntos','Música','Palco'],lv:2},
+    {w:'Plot Twist',pt:'Reviravolta',no:['Story','Surprise','Ending','Movie','Unexpected'],noPt:['História','Surpresa','Final','Filme','Inesperado'],lv:2},
+    {w:'Jet Lag',pt:'Fuso Horário',no:['Flight','Time Zone','Tired','Sleep','Travel'],noPt:['Voo','Fuso','Cansado','Dormir','Viagem'],lv:2},
+    {w:'Playlist',pt:'Playlist',no:['Songs','Music','Spotify','Shuffle','Listen'],noPt:['Músicas','Som','Spotify','Aleatório','Ouvir'],lv:1},
+    {w:'Stand-up Comedy',pt:'Comédia Stand-up',no:['Laugh','Joke','Stage','Microphone','Funny'],noPt:['Rir','Piada','Palco','Microfone','Engraçado'],lv:1},
+    {w:'Binge Watch',pt:'Maratonar Série',no:['Netflix','Episodes','TV','Sofa','Series'],noPt:['Netflix','Episódios','TV','Sofá','Série'],lv:1},
+    {w:'Video Game',pt:'Videogame',no:['Console','Controller','Play','Screen','Level'],noPt:['Console','Controle','Jogar','Tela','Fase'],lv:1},
+    {w:'Podcast',pt:'Podcast',no:['Audio','Listen','Episode','Host','Microphone'],noPt:['Áudio','Ouvir','Episódio','Apresentador','Microfone'],lv:1},
+    {w:'Escape Room',pt:'Sala de Escape',no:['Puzzles','Locked','Clues','Timer','Team'],noPt:['Enigmas','Trancado','Pistas','Tempo','Equipe'],lv:1},
+    {w:'Soundtrack',pt:'Trilha Sonora',no:['Music','Movie','Songs','Background','Film'],noPt:['Música','Filme','Canções','Fundo','Cinema'],lv:1},
+    {w:'Oscar',pt:'Oscar',no:['Award','Movie','Actor','Gold','Hollywood'],noPt:['Prêmio','Filme','Ator','Ouro','Hollywood'],lv:1},
+    {w:'Cosplay',pt:'Cosplay',no:['Costume','Character','Anime','Dress Up','Convention'],noPt:['Fantasia','Personagem','Anime','Vestir','Evento'],lv:1},
+    {w:'Magic Trick',pt:'Truque de Mágica',no:['Illusion','Cards','Rabbit','Hat','Disappear'],noPt:['Ilusão','Cartas','Coelho','Cartola','Desaparecer'],lv:1},
+    {w:'Autograph',pt:'Autógrafo',no:['Signature','Famous','Pen','Celebrity','Fan'],noPt:['Assinatura','Famoso','Caneta','Celebridade','Fã'],lv:1},
+    {w:'Spoiler',pt:'Spoiler',no:['Ending','Movie','Reveal','Secret','Ruin'],noPt:['Final','Filme','Revelar','Segredo','Estragar'],lv:1},
+    {w:'Concert',pt:'Show ao Vivo',no:['Band','Stage','Music','Crowd','Tickets'],noPt:['Banda','Palco','Música','Público','Ingressos'],lv:1},
+    {w:'Documentary',pt:'Documentário',no:['Real','True','Film','History','Facts'],noPt:['Real','Verdade','Filme','História','Fatos'],lv:1},
+    {w:'Emoji',pt:'Emoji',no:['Face','Message','Yellow','Smile','Phone'],noPt:['Rosto','Mensagem','Amarelo','Sorriso','Celular'],lv:1}
   ],
   act:[
-    {w:'Whisper',no:['Quiet','Soft','Voice','Secret','Ear'],lv:1},
-    {w:'Juggle',no:['Balls','Throw','Catch','Air','Circus'],lv:2},
-    {w:'Daydream',no:['Think','Stare','Imagine','Distracted','Clouds'],lv:2},
-    {w:'Tiptoe',no:['Quiet','Walk','Feet','Sneak','Toes'],lv:2},
-    {w:'Celebrate',no:['Party','Cheers','Happy','Win','Toast'],lv:1},
-    {w:'Hibernate',no:['Sleep','Winter','Bear','Cold','Months'],lv:2},
-    {w:'Procrastinate',no:['Delay','Later','Lazy','Put Off','Work'],lv:2},
-    {w:'Improvise',no:['Plan','Make Up','Spontaneous','Act','Spot'],lv:3},
-    {w:'Negotiate',no:['Deal','Price','Agree','Compromise','Talk'],lv:2},
-    {w:'Multitask',no:['Many','Same Time','Work','Busy','Juggle'],lv:2}
+    {w:'Whisper',pt:'Sussurrar',no:['Quiet','Soft','Voice','Secret','Ear'],noPt:['Quieto','Baixo','Voz','Segredo','Ouvido'],lv:1},
+    {w:'Juggle',pt:'Fazer Malabarismo',no:['Balls','Throw','Catch','Air','Circus'],noPt:['Bolas','Jogar','Pegar','Ar','Circo'],lv:2},
+    {w:'Daydream',pt:'Sonhar Acordado',no:['Think','Stare','Imagine','Distracted','Clouds'],noPt:['Pensar','Olhar','Imaginar','Distraído','Nuvens'],lv:2},
+    {w:'Tiptoe',pt:'Andar na Ponta dos Pés',no:['Quiet','Walk','Feet','Sneak','Toes'],noPt:['Silêncio','Andar','Pés','Esconder','Dedos'],lv:2},
+    {w:'Celebrate',pt:'Comemorar',no:['Party','Cheers','Happy','Win','Toast'],noPt:['Festa','Brinde','Feliz','Vencer','Celebrar'],lv:1},
+    {w:'Hibernate',pt:'Hibernar',no:['Sleep','Winter','Bear','Cold','Months'],noPt:['Dormir','Inverno','Urso','Frio','Meses'],lv:2},
+    {w:'Procrastinate',pt:'Procrastinar',no:['Delay','Later','Lazy','Put Off','Work'],noPt:['Adiar','Depois','Preguiça','Deixar','Trabalho'],lv:2},
+    {w:'Improvise',pt:'Improvisar',no:['Plan','Make Up','Spontaneous','Act','Spot'],noPt:['Plano','Inventar','Espontâneo','Agir','Hora'],lv:3},
+    {w:'Negotiate',pt:'Negociar',no:['Deal','Price','Agree','Compromise','Talk'],noPt:['Acordo','Preço','Combinar','Proposta','Conversar'],lv:2},
+    {w:'Multitask',pt:'Fazer Várias Coisas',no:['Many','Same Time','Work','Busy','Juggle'],noPt:['Várias','Mesmo Tempo','Trabalho','Ocupado','Tarefas'],lv:2},
+    {w:'Applaud',pt:'Aplaudir',no:['Clap','Hands','Show','Praise','Audience'],noPt:['Bater Palmas','Mãos','Show','Elogiar','Plateia'],lv:1},
+    {w:'Translate',pt:'Traduzir',no:['Language','Words','English','Portuguese','Speak'],noPt:['Idioma','Palavras','Inglês','Português','Falar'],lv:1},
+    {w:'Yawn',pt:'Bocejar',no:['Sleepy','Mouth','Tired','Open','Bored'],noPt:['Sono','Boca','Cansado','Abrir','Entediado'],lv:1},
+    {w:'Snap Fingers',pt:'Estalar os Dedos',no:['Hand','Sound','Thumb','Click','Music'],noPt:['Mão','Som','Polegar','Estalo','Música'],lv:1},
+    {w:'Wink',pt:'Piscar um Olho',no:['Eye','Close','One','Signal','Secret'],noPt:['Olho','Fechar','Um','Sinal','Segredo'],lv:1},
+    {w:'Whistle',pt:'Assobiar',no:['Lips','Blow','Tune','Sound','Air'],noPt:['Lábios','Soprar','Melodia','Som','Ar'],lv:1},
+    {w:'Sneeze',pt:'Espirrar',no:['Nose','Bless You','Cold','Allergy','Achoo'],noPt:['Nariz','Saúde','Resfriado','Alergia','Atchim'],lv:1},
+    {w:'Stretch',pt:'Alongar',no:['Muscles','Morning','Exercise','Arms','Flexible'],noPt:['Músculos','Manhã','Exercício','Braços','Flexível'],lv:1},
+    {w:'Freeze',pt:'Congelar',no:['Ice','Cold','Stop','Still','Winter'],noPt:['Gelo','Frio','Parar','Imóvel','Inverno'],lv:1},
+    {w:'Decorate',pt:'Decorar',no:['Ornaments','Room','Tree','Lights','Design'],noPt:['Enfeites','Sala','Árvore','Luzes','Design'],lv:1},
+    {w:'Gossip',pt:'Fofocar',no:['Secret','Talk','Rumor','People','Whisper'],noPt:['Segredo','Falar','Boato','Pessoas','Sussurrar'],lv:1},
+    {w:'Brainstorm',pt:'Ter Ideias',no:['Think','Create','Solve','List','Group'],noPt:['Pensar','Criar','Resolver','Lista','Grupo'],lv:1},
+    {w:'High Five',pt:'Bater na Mão',no:['Hand','Slap','Celebrate','Friend','Up'],noPt:['Mão','Bater','Comemorar','Amigo','Cima'],lv:1},
+    {w:'Dive',pt:'Mergulhar',no:['Water','Pool','Ocean','Jump','Swim'],noPt:['Água','Piscina','Mar','Pular','Nadar'],lv:1},
+    {w:'Bake',pt:'Assar',no:['Oven','Cake','Bread','Kitchen','Heat'],noPt:['Forno','Bolo','Pão','Cozinha','Calor'],lv:1},
+    {w:'Sprint',pt:'Dar um Pique',no:['Run','Fast','Race','Short','Speed'],noPt:['Correr','Rápido','Corrida','Curto','Velocidade'],lv:1},
+    {w:'Juggle',pt:'Equilibrar Pratos',no:['Plates','Spin','Balance','Circus','Drop'],noPt:['Pratos','Girar','Equilíbrio','Circo','Cair'],lv:2},
+    {w:'Daydream',pt:'Viajar na Maionese',no:['Distracted','Think','Clouds','Focus','Lost'],noPt:['Distraído','Pensar','Nuvens','Foco','Perdido'],lv:1},
+    {w:'Meditate',pt:'Meditar',no:['Breathe','Calm','Mind','Zen','Quiet'],noPt:['Respirar','Calma','Mente','Zen','Silêncio'],lv:1},
+    {w:'Skateboard',pt:'Andar de Skate',no:['Wheels','Board','Tricks','Ramp','Helmet'],noPt:['Rodinhas','Shape','Manobras','Rampa','Capacete'],lv:1},
+    {w:'Camp',pt:'Acampar',no:['Tent','Forest','Fire','Sleeping Bag','Nature'],noPt:['Barraca','Floresta','Fogueira','Saco de Dormir','Natureza'],lv:1},
+    {w:'Paint',pt:'Pintar',no:['Brush','Colors','Canvas','Wall','Art'],noPt:['Pincel','Cores','Tela','Parede','Arte'],lv:1},
+    {w:'Sculpt',pt:'Esculpir',no:['Clay','Statue','Chisel','Art','Shape'],noPt:['Argila','Estátua','Cinzel','Arte','Forma'],lv:2},
+    {w:'Harvest',pt:'Colher',no:['Farm','Crops','Fruit','Autumn','Gather'],noPt:['Fazenda','Plantação','Fruta','Outono','Recolher'],lv:2},
+    {w:'Recycle',pt:'Reciclar',no:['Trash','Plastic','Green','Reuse','Planet'],noPt:['Lixo','Plástico','Verde','Reutilizar','Planeta'],lv:1},
+    {w:'Navigate',pt:'Navegar',no:['Map','GPS','Ship','Direction','Route'],noPt:['Mapa','GPS','Navio','Direção','Rota'],lv:1},
+    {w:'Investigate',pt:'Investigar',no:['Detective','Clues','Mystery','Search','Solve'],noPt:['Detetive','Pistas','Mistério','Procurar','Resolver'],lv:1},
+    {w:'Celebrate',pt:'Brindar',no:['Glasses','Toast','Cheers','Champagne','Clink'],noPt:['Taças','Saúde','Champanhe','Bater','Comemorar'],lv:1},
+    {w:'Camouflage',pt:'Camuflar',no:['Hide','Blend','Army','Chameleon','Invisible'],noPt:['Esconder','Misturar','Exército','Camaleão','Invisível'],lv:2},
+    {w:'Evaporate',pt:'Evaporar',no:['Water','Steam','Heat','Disappear','Cloud'],noPt:['Água','Vapor','Calor','Desaparecer','Nuvem'],lv:2},
+    {w:'Orbit',pt:'Orbitar',no:['Planet','Sun','Moon','Circle','Space'],noPt:['Planeta','Sol','Lua','Círculo','Espaço'],lv:2},
+    {w:'Teleport',pt:'Teletransportar',no:['Instant','Sci-Fi','Travel','Disappear','Beam'],noPt:['Instantâneo','Ficção','Viajar','Desaparecer','Raio'],lv:1},
+    {w:'Hypnotize',pt:'Hipnotizar',no:['Watch','Sleep','Trance','Eyes','Control'],noPt:['Relógio','Dormir','Transe','Olhos','Controlar'],lv:2},
+    {w:'Synchronize',pt:'Sincronizar',no:['Same Time','Match','Clock','Together','Align'],noPt:['Mesmo Tempo','Combinar','Relógio','Juntos','Alinhar'],lv:2},
+    {w:'Collaborate',pt:'Colaborar',no:['Teamwork','Together','Help','Project','Partner'],noPt:['Trabalho em Equipe','Juntos','Ajudar','Projeto','Parceiro'],lv:1},
+    {w:'Innovate',pt:'Inovar',no:['New','Idea','Create','Future','Change'],noPt:['Novo','Ideia','Criar','Futuro','Mudar'],lv:1}
+  ],
+  bonus:[
+    {w:'Chocolate Cake',pt:'Bolo de Chocolate',no:['Birthday','Frosting','Bake','Slice','Sweet'],noPt:['Aniversário','Cobertura','Assar','Fatia','Doce'],lv:1},
+    {w:'Ice Skating',pt:'Patinação no Gelo',no:['Winter','Blades','Cold','Rink','Slide'],noPt:['Inverno','Lâminas','Frio','Pista','Deslizar'],lv:1},
+    {w:'Rollerblades',pt:'Patins',no:['Wheels','Shoes','Park','Balance','Skating'],noPt:['Rodinhas','Tênis','Parque','Equilíbrio','Patinar'],lv:1},
+    {w:'Treasure Map',pt:'Mapa do Tesouro',no:['Pirate','X Marks the Spot','Gold','Island','Clues'],noPt:['Pirata','X Marca o Local','Ouro','Ilha','Pistas'],lv:1},
+    {w:'Time Capsule',pt:'Cápsula do Tempo',no:['Bury','Future','Memories','Box','Years'],noPt:['Enterrar','Futuro','Memórias','Caixa','Anos'],lv:2},
+    {w:'Ferris Wheel',pt:'Roda-Gigante',no:['Amusement Park','Height','View','Round','Ride'],noPt:['Parque de Diversões','Altura','Vista','Redonda','Brinquedo'],lv:1},
+    {w:'Hot Air Balloon',pt:'Balão de Ar Quente',no:['Sky','Basket','Fire','Float','Fly'],noPt:['Céu','Cesto','Fogo','Flutuar','Voar'],lv:1},
+    {w:'Lighthouse Keeper',pt:'Faroleiro',no:['Ocean','Tower','Light','Isolated','Ships'],noPt:['Mar','Torre','Luz','Isolado','Navios'],lv:2},
+    {w:'Sandstorm',pt:'Tempestade de Areia',no:['Desert','Wind','Dust','Dry','Blind'],noPt:['Deserto','Vento','Poeira','Seco','Cegar'],lv:2},
+    {w:'Northern Lights',pt:'Aurora Boreal',no:['Sky','Green','Arctic','Winter','Colors'],noPt:['Céu','Verde','Ártico','Inverno','Cores'],lv:2},
+    {w:'Coral Reef',pt:'Recife de Corais',no:['Ocean','Fish','Colorful','Dive','Underwater'],noPt:['Oceano','Peixes','Colorido','Mergulhar','Submarino'],lv:1},
+    {w:'Botanical Garden',pt:'Jardim Botânico',no:['Plants','Flowers','Greenhouse','Trees','Nature'],noPt:['Plantas','Flores','Estufa','Árvores','Natureza'],lv:1},
+    {w:'Planetarium',pt:'Planetário',no:['Stars','Dome','Space','Astronomy','Projector'],noPt:['Estrelas','Cúpula','Espaço','Astronomia','Projetor'],lv:2},
+    {w:'Aquarium',pt:'Aquário',no:['Fish','Glass','Water','Sharks','Tank'],noPt:['Peixes','Vidro','Água','Tubarões','Tanque'],lv:1},
+    {w:'Zoo',pt:'Zoológico',no:['Animals','Lions','Cages','Visit','Monkeys'],noPt:['Animais','Leões','Jaulas','Visitar','Macacos'],lv:1},
+    {w:'Museum',pt:'Museu',no:['Art','History','Paintings','Statues','Exhibit'],noPt:['Arte','História','Quadros','Estátuas','Exposição'],lv:1},
+    {w:'Theater',pt:'Teatro',no:['Stage','Actors','Play','Curtain','Audience'],noPt:['Palco','Atores','Peça','Cortina','Plateia'],lv:1},
+    {w:'Orchestra',pt:'Orquestra',no:['Conductor','Violins','Symphony','Music','Instruments'],noPt:['Maestro','Violinos','Sinfonia','Música','Instrumentos'],lv:1},
+    {w:'Firefighter',pt:'Bombeiro',no:['Fire','Truck','Hose','Rescue','Helmet'],noPt:['Fogo','Caminhão','Mangueira','Resgate','Capacete'],lv:1},
+    {w:'Astronaut',pt:'Astronauta',no:['Space','Moon','Rocket','Suit','NASA'],noPt:['Espaço','Lua','Foguete','Traje','NASA'],lv:1},
+    {w:'Architect',pt:'Arquiteto',no:['Buildings','Blueprint','Design','House','Draw'],noPt:['Prédios','Planta','Projeto','Casa','Desenhar'],lv:1},
+    {w:'Chef',pt:'Chef de Cozinha',no:['Cook','Restaurant','Hat','Kitchen','Recipe'],noPt:['Cozinhar','Restaurante','Chapéu','Cozinha','Receita'],lv:1},
+    {w:'Photographer',pt:'Fotógrafo',no:['Camera','Lens','Picture','Studio','Focus'],noPt:['Câmera','Lente','Foto','Estúdio','Foco'],lv:1},
+    {w:'Journalist',pt:'Jornalista',no:['News','Newspaper','Interview','Article','TV'],noPt:['Notícias','Jornal','Entrevista','Matéria','TV'],lv:1},
+    {w:'Pilot',pt:'Piloto de Avião',no:['Cockpit','Fly','Airplane','Captain','Uniform'],noPt:['Cabine','Voar','Avião','Comandante','Uniforme'],lv:1},
+    {w:'Archaeologist',pt:'Arqueólogo',no:['Dig','Fossils','Ancient','Ruins','History'],noPt:['Escavar','Fósseis','Antigo','Ruínas','História'],lv:2},
+    {w:'Magician',pt:'Mágico',no:['Tricks','Hat','Rabbit','Wand','Cards'],noPt:['Truques','Cartola','Coelho','Varinha','Cartas'],lv:1},
+    {w:'Sculptor',pt:'Escultor',no:['Marble','Clay','Statue','Chisel','Art'],noPt:['Mármore','Argila','Estátua','Cinzel','Arte'],lv:2},
+    {w:'Librarian',pt:'Bibliotecário',no:['Books','Quiet','Shelf','Borrow','Read'],noPt:['Livros','Silêncio','Estante','Emprestar','Ler'],lv:1},
+    {w:'Veterinarian',pt:'Veterinário',no:['Animals','Pets','Doctor','Dog','Cat'],noPt:['Animais','Pets','Médico','Cachorro','Gato'],lv:1},
+    {w:'Solar Panel',pt:'Painel Solar',no:['Sun','Energy','Roof','Electricity','Green'],noPt:['Sol','Energia','Telhado','Eletricidade','Sustentável'],lv:1},
+    {w:'Wind Turbine',pt:'Turbina Eólica',no:['Wind','Blades','Energy','Electricity','Clean'],noPt:['Vento','Pás','Energia','Eletricidade','Limpa'],lv:2},
+    {w:'Electric Car',pt:'Carro Elétrico',no:['Battery','Charge','Tesla','Quiet','Gasoline'],noPt:['Bateria','Carregar','Tesla','Silencioso','Gasolina'],lv:1},
+    {w:'Drone',pt:'Drone',no:['Fly','Remote Control','Camera','Propellers','Sky'],noPt:['Voar','Controle Remoto','Câmera','Hélices','Céu'],lv:1},
+    {w:'Virtual Reality',pt:'Realidade Virtual',no:['Headset','3D','Game','Glasses','Simulation'],noPt:['Óculos','3D','Jogo','Imersão','Simulação'],lv:1},
+    {w:'3D Printer',pt:'Impressora 3D',no:['Plastic','Layers','Model','Object','Print'],noPt:['Plástico','Camadas','Modelo','Objeto','Imprimir'],lv:2},
+    {w:'Satellite',pt:'Satélite',no:['Orbit','Space','Signal','GPS','Earth'],noPt:['Órbita','Espaço','Sinal','GPS','Terra'],lv:1},
+    {w:'Microscope',pt:'Microscópio',no:['Tiny','Cells','Lab','Magnify','Science'],noPt:['Pequeno','Células','Laboratório','Ampliar','Ciência'],lv:1},
+    {w:'Stethoscope',pt:'Estetoscópio',no:['Doctor','Heartbeat','Listen','Chest','Hospital'],noPt:['Médico','Coração','Ouvir','Peito','Hospital'],lv:2},
+    {w:'Thermometer',pt:'Termômetro',no:['Temperature','Fever','Hot','Cold','Degrees'],noPt:['Temperatura','Febre','Quente','Frio','Graus'],lv:1},
+    {w:'Hourglass',pt:'Ampulheta',no:['Sand','Time','Flip','Glass','Minutes'],noPt:['Areia','Tempo','Virar','Vidro','Minutos'],lv:1},
+    {w:'Metronome',pt:'Metrônomo',no:['Tempo','Music','Beat','Rhythm','Tick'],noPt:['Tempo','Música','Batida','Ritmo','Tic-tac'],lv:2},
+    {w:'Origami',pt:'Origami',no:['Paper','Fold','Japanese','Crane','Art'],noPt:['Papel','Dobrar','Japonês','Tsuru','Arte'],lv:1},
+    {w:'Jigsaw Puzzle',pt:'Quebra-Cabeça',no:['Pieces','Fit','Box','Picture','Table'],noPt:['Peças','Encaixar','Caixa','Imagem','Mesa'],lv:1},
+    {w:'Crossword',pt:'Palavras Cruzadas',no:['Newspaper','Clues','Squares','Pencil','Letters'],noPt:['Jornal','Dicas','Quadrados','Lápis','Letras'],lv:1},
+    {w:'Chess',pt:'Xadrez',no:['King','Queen','Checkmate','Board','Pawn'],noPt:['Rei','Rainha','Xeque-mate','Tabuleiro','Peão'],lv:1},
+    {w:'Dominoes',pt:'Dominó',no:['Tiles','Dots','Fall','Game','Table'],noPt:['Peças','Pontos','Cair','Jogo','Mesa'],lv:1},
+    {w:'Kite',pt:'Pipa',no:['Wind','String','Fly','Sky','Tail'],noPt:['Vento','Linha','Voar','Céu','Rabiola'],lv:1},
+    {w:'Boomerang',pt:'Bumerangue',no:['Throw','Return','Australia','Wood','Curve'],noPt:['Jogar','Voltar','Austrália','Madeira','Curva'],lv:1},
+    {w:'Trampoline',pt:'Cama Elástica',no:['Jump','Bounce','Springs','Backyard','High'],noPt:['Pular','Quicar','Molas','Quintal','Alto'],lv:1}
   ]
 };
 const DEF_CATS=[
   {id:'team',ico:'🏢',def:true},
   {id:'loco',ico:'🤪',def:true},
   {id:'gss',ico:'⭐',def:true},
+  {id:'general',ico:'🌍',def:true},
+  {id:'food',ico:'🍕',def:true},
   {id:'xmas',ico:'🎄',def:true},
   {id:'office',ico:'💼',def:true},
   {id:'fun',ico:'🎬',def:true},
-  {id:'act',ico:'⚡',def:true}
+  {id:'act',ico:'⚡',def:true},
+  {id:'bonus',ico:'🎲',def:true}
 ];
 const COL=['#00a0dd','#6aa342','#e08650','#7c3aed','#db2777','#0d9488'];
 const I18N={
   en:{
     sub:'🎄 Christmas Edition · Taboo Style',langBtn:'Português',howBtn:'How to play',
     howH:'How to play',
-    how:['Split everyone into 2 to 6 teams. Each player joins on their own phone/PC using the public link.','In each turn, the team picks who will explain. They must make their teammates guess the word without saying it or any forbidden word below it!','Only the explainer sees the card and marks Got it (+1), Skip or Taboo (−1) right on their screen.','The first team to reach the target score wins the Christmas Trophy!'],
+    how:['Split everyone into 2 to 6 color teams. Each player joins on their own phone/PC using the public link.','In each turn, the team picks who will explain. They must make their teammates guess the word without saying it or any forbidden word below it!','Only the explainer sees the card and marks Got it (+1), Skip or Taboo (−1) right on their screen.','The first team to reach the target score wins the Christmas Trophy!'],
+    demoLbl:'Example of what the explainer sees:',
+    demoTag:'Christmas · Guess this word',
+    demoWord:'Santa Claus',
+    demoNo:['Beard','Red','North Pole'],
+    demoBtns:{no:['Taboo','−1 pt (said forbidden)'],sk:['Skip','Pass card'],ok:['Got it','+1 pt (team guessed)']},
+    demoTip:'✅ Say: "Delivers gifts on Dec 25th in a sleigh!" · Use the 3 buttons above during your turn.',
     gotIt:'Got it',
-    t1:'1. Time, goal & skips',turnSec:'Seconds per turn',targetPts:'Points to win',skips:'Skips per turn',
+    t1:'1. Time, goal, difficulty & skips',turnSec:'Seconds per turn',targetPts:'Points to win',diff:'Difficulty',diffOpts:{easy:'Easy (2 words)',med:'Medium (3 words)',hard:'Hard (5 words)'},skips:'Skips per turn',
     t2:'2. Choose word categories',
-    cats:{team:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',xmas:'Christmas & Holidays',office:'Office & Corporate',fun:'Culture, Movies & Fun',act:'Verbs & Actions'},
+    cats:{team:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',general:'General & Everyday',food:'Food & Drinks',xmas:'Christmas & Holidays',office:'Office & Corporate',fun:'Culture, Movies & Fun',act:'Verbs & Actions',bonus:'Mix & Curiosities'},
     t3:'3. Teams & players',t3h:'Edit team names and add players separated by commas. The team picks who explains on each turn.',
     draw:'Shuffle players randomly',start:'Start the game',
     turnOf:(n,goal)=>`Turn ${n} · Goal: ${goal} pts`,vez:t=>`${t}'s turn!`,explains:'Explainer: ',
@@ -466,7 +828,7 @@ const I18N={
     newConfirm:'Start a new game with the same teams?',
     needW:'Pick at least one category with words.',needT:'Add at least 2 teams.',
     wCount:(c,n)=>`${c} ${c===1?'category':'categories'} · ${n} cards`,
-    defTeams:['Team Reindeer','Team Snowman','Team Elf','Team Santa','Team Gingerbread','Team North Star'],
+    defTeams:['Blue Team','Green Team','Orange Team','Purple Team','Pink Team','Teal Team'],
     joinIntro:'Enter your name to join the game — the host will assign or shuffle the teams.',
     yourName:'Your name',namePh:'e.g. Ana',yourTeam:'Your team',
     joinBtn:'Join the game',changeBtn:'Change name',
@@ -485,7 +847,7 @@ const I18N={
     pubL:'Public Link (Players)',secL:'Restricted Link (Co-Organizers)',
     copyBtn:'Copy',copied:'Copied!',roomLbl:'Room',
     onlineH:'Connected players',onlineEmpty:'Nobody connected yet — share the Public Link above.',
-    pullBtn:'Put online players into the teams',pulled:n=>`${n} player(s) added to teams!`,
+    pullBtn:'Put online players into the teams',pulled:n=>`${n} player(s) added equally to teams!`,
     unassigned:'No team yet',specBtn:'Big Screen (TV)',
     specH:'Big Screen / Projector Mode',specP:'Shows timer and live scoreboard without revealing the secret card.',
     watch:nt=>`Next up: ${nt}`,specMsg:t=>`${t} is playing — guess out loud!`,guess:n=>`Guessing: ${n}`
@@ -493,11 +855,17 @@ const I18N={
   pt:{
     sub:'🎄 Edição de Natal · Estilo Tabu',langBtn:'English',howBtn:'Como jogar',
     howH:'Como jogar',
-    how:['Divida o pessoal em 2 a 6 times. Cada jogador entra pelo próprio celular ou PC pelo link público.','A cada rodada, o próprio time escolhe quem vai explicar. Essa pessoa faz o time adivinhar a palavra sem dizer ela nem as palavras proibidas!','Só quem está explicando vê a carta e marca Acertou (+1), Pular ou Tabu (−1) direto na tela.','O primeiro time a atingir a pontuação definida vence o Troféu de Natal!'],
+    how:['Divida o pessoal em 2 a 6 times por cores. Cada jogador entra pelo próprio celular ou PC pelo link público.','A cada rodada, o próprio time escolhe quem vai explicar. Essa pessoa faz o time adivinhar a palavra sem dizer ela nem as palavras proibidas!','Só quem está explicando vê a carta e marca Acertou (+1), Pular ou Tabu (−1) direto na tela.','O primeiro time a atingir a pontuação definida vence o Troféu de Natal!'],
+    demoLbl:'Exemplo do cartão que aparece para quem explica:',
+    demoTag:'Natal · Adivinhe esta palavra',
+    demoWord:'Papai Noel',
+    demoNo:['Barba','Vermelho','Polo Norte'],
+    demoBtns:{no:['Tabu','−1 pt (falou proibida)'],sk:['Pular','Passar carta'],ok:['Acertou','+1 pt (time acertou)']},
+    demoTip:'✅ Pode dizer: "Entrega presentes dia 25 de dezembro de trenó!" · Use os 3 botões acima na sua vez.',
     gotIt:'Entendi',
-    t1:'1. Tempo, meta de pontos e pulos',turnSec:'Segundos por rodada',targetPts:'Pontos para vencer',skips:'Pulos por rodada',
+    t1:'1. Tempo, meta, dificuldade e pulos',turnSec:'Segundos por rodada',targetPts:'Pontos para vencer',diff:'Dificuldade',diffOpts:{easy:'Fácil (2 proibidas)',med:'Médio (3 proibidas)',hard:'Difícil (5 proibidas)'},skips:'Pulos por rodada',
     t2:'2. Escolha as categorias de palavras',
-    cats:{team:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',xmas:'Natal & Festas',office:'Escritório & Corporativo',fun:'Cultura, Filmes & Diversão',act:'Verbos & Ações'},
+    cats:{team:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',general:'Geral & Dia a Dia',food:'Comidas & Bebidas',xmas:'Natal & Festas',office:'Escritório & Corporativo',fun:'Cultura, Filmes & Diversão',act:'Verbos & Ações',bonus:'Mix & Curiosidades'},
     t3:'3. Times e jogadores',t3h:'Edite os nomes dos times e coloque os jogadores separados por vírgula. O time escolhe quem explica em cada rodada.',
     draw:'Sortear jogadores nos times',start:'Começar o jogo',
     turnOf:(n,goal)=>`Rodada ${n} · Meta: ${goal} pts`,vez:t=>`Vez de ${t}!`,explains:'Explicando: ',
@@ -519,7 +887,7 @@ const I18N={
     newConfirm:'Começar um novo jogo com os mesmos times?',
     needW:'Escolha pelo menos uma categoria com palavras.',needT:'Cadastre pelo menos 2 times.',
     wCount:(c,n)=>`${c} ${c===1?'categoria':'categorias'} · ${n} cartas`,
-    defTeams:['Time Rena','Time Boneco de Neve','Time Duende','Time Papai Noel','Time Biscoito','Time Estrela'],
+    defTeams:['Time Azul','Time Verde','Time Laranja','Time Roxo','Time Rosa','Time Turquesa'],
     joinIntro:'Digite seu nome para entrar no jogo — a organizadora definirá ou sorteará os times.',
     yourName:'Seu nome',namePh:'ex: Ana',yourTeam:'Seu time',
     joinBtn:'Entrar no jogo',changeBtn:'Trocar nome',
@@ -538,7 +906,7 @@ const I18N={
     pubL:'Link Público (Jogadores)',secL:'Link Restrito (Co-Organizadores)',
     copyBtn:'Copiar',copied:'Copiado!',roomLbl:'Sala',
     onlineH:'Jogadores conectados',onlineEmpty:'Ninguém conectado ainda — envie o Link Público acima.',
-    pullBtn:'Colocar os jogadores online nos times',pulled:n=>`${n} jogador(es) adicionado(s) aos times!`,
+    pullBtn:'Colocar os jogadores online nos times',pulled:n=>`${n} jogador(es) divididos igualmente nos times!`,
     unassigned:'Sem time ainda',specBtn:'Telão (TV)',
     specH:'Modo Telão / Projetor',specP:'Mostra o cronômetro e o placar ao vivo sem revelar a carta secreta.',
     watch:nt=>`Próximo: ${nt}`,specMsg:t=>`${t} está jogando — adivinhem em voz alta!`,guess:n=>`Adivinhando: ${n}`
@@ -546,242 +914,218 @@ const I18N={
 };
 
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
-const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const normNm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const MEM={};
+function safeGet(k){try{const v=localStorage.getItem(k);return v!==null?v:(MEM[k]||null)}catch(e){return MEM[k]||null}}
+function safeSet(k,v){MEM[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+let LANG=safeGet('xg_lang')||'en';
 const t=k=>I18N[LANG][k];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){const el=$('#toast');if(!el)return;el.textContent=msg;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2400)}
 
-function safeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function safeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function rnd(n){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
-
-const Q=new URLSearchParams(location.search);
-let ROOM=(Q.get('room')||safeGet('xg_room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-if(!ROOM){ROOM=rnd(6);safeSet('xg_room',ROOM)}else safeSet('xg_room',ROOM);
-const HAS_ROOM_PARAM=Q.has('room');
-let PIN=(Q.get('pin')||(!HAS_ROOM_PARAM?safeGet('xg_pin_'+ROOM):'')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-if(!HAS_ROOM_PARAM&&!PIN){PIN=rnd(6);safeSet('xg_pin_'+ROOM,PIN)}
-if(Q.get('pin')&&PIN)safeSet('xg_pin_'+ROOM,PIN);
+/* Room, role & real-time sync (Works across devices, mobile & China via EMQX WSS + BroadcastChannel) */
+const QP=new URLSearchParams(location.search);
+let ROOM=(QP.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+let PIN=(QP.get('pin')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function rndCode(n){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+if(!ROOM){
+  ROOM=safeGet('xg_last_room')||rndCode(6);
+  safeSet('xg_last_room',ROOM);
+  PIN=safeGet('xg_pin_'+ROOM)||rndCode(6);
+  safeSet('xg_pin_'+ROOM,PIN);
+  try{history.replaceState(null,'','?room='+ROOM+'&pin='+PIN)}catch(e){}
+}else if(PIN){
+  safeSet('xg_pin_'+ROOM,PIN);
+}
 const HOST=!!PIN;
-let SPEC=Q.get('tv')==='1';
-
-let LANG=(safeGet('xg_lang')==='pt')?'pt':'en';
-let OV=JSON.parse(safeGet('xg_words9')||'null')||{extra:[],add:{},del:{}};
-if(!Array.isArray(OV.extra))OV.extra=[];
-if(!OV.add||typeof OV.add!=='object')OV.add={};
-if(!OV.del||typeof OV.del!=='object')OV.del={};
+let SPEC=!HOST&&QP.get('tv')==='1';
+let ME=JSON.parse(safeGet('xg_me_'+ROOM)||'null')||{id:rndCode(8),nm:'',ti:0};
+let OV=JSON.parse(safeGet('xg_ov_'+ROOM)||'null')||{custom:[],add:{},del:{}};
 let CATS=[];
 function rebuildCats(){
-  CATS=[...DEF_CATS,...OV.extra.map(c=>({id:c.id,ico:'✨',name:c.name,custom:true}))];
+  CATS=[...DEF_CATS,...(OV.custom||[]).map(c=>({id:c.id,ico:'✨',name:c.name,custom:true}))];
 }
 rebuildCats();
 function catCards(id){
-  const base=WORDS[id]||[];
-  const rm=new Set((OV.del[id]||[]).map(x=>x.toLowerCase()));
-  const ad=(OV.add[id]||[]).map(x=>({w:x.w,no:x.no,lv:x.lv||1,custom:true}));
-  return [...base.filter(c=>!rm.has(c.w.toLowerCase())),...ad];
+  const cust=(OV.custom||[]).find(c=>c.id===id);
+  const base=cust?(cust.cards||[]):(WORDS[id]||[]);
+  const del=new Set((OV.del&&OV.del[id])||[]);
+  const add=(OV.add&&OV.add[id])||[];
+  return [...base.filter(x=>!del.has(x.w)),...add];
+}
+function cardText(c){
+  if(!c)return{w:'',no:[]};
+  const isPt=LANG==='pt';
+  const w=(isPt&&c.pt)?c.pt:c.w;
+  const rawNo=(isPt&&Array.isArray(c.noPt)&&c.noPt.length)?c.noPt:(c.no||[]);
+  const df=(G&&G.diff)||S.diff||'med';
+  const lim=df==='easy'?2:(df==='med'?3:5);
+  return{w,no:rawNo.slice(0,lim)};
 }
 
 let S=JSON.parse(safeGet('xg_v9')||'null')||{
-  sec:60,goal:15,skip:3,cats:DEF_CATS.map(c=>c.id),
+  sec:60,goal:15,diff:'med',skip:3,cats:DEF_CATS.map(c=>c.id),
   teams:[
-    {n:'Team Reindeer',p:['Ana','Bruno','Carla']},
-    {n:'Team Snowman',p:['Diego','Elena','Felipe']}
+    {n:'Time Azul',p:['Ana','Bruno','Carla']},
+    {n:'Time Verde',p:['Diego','Elena','Felipe']}
   ]
 };
 if(!S.goal)S.goal=15;
+if(!S.diff)S.diff='med';
+let G=null;
+let ST=null;
 
-let ME=JSON.parse(safeGet('xg_me_'+ROOM)||'null')||{nm:'',tm:''};
-let G=null,ST=null,stAt=0,rTick=null;
-let PEERS_MAP={};
-let myClientId=safeGet('xg_cid')||('c_'+rnd(10));
-safeSet('xg_cid',myClientId);
-
-const TOPIC_BASE='mpcc-ipo-xmas-v9/'+ROOM;
-const TOPIC_STATE=TOPIC_BASE+'/state';
-const TOPIC_PRESENCE=TOPIC_BASE+'/presence/'+myClientId;
-const TOPIC_VAULT='mpcc-ipo-xmas-v9/vault/'+ROOM;
+const BC=('BroadcastChannel' in window)?new BroadcastChannel('xg_room_'+ROOM):null;
+const PEERS_MAP={};
+let myClientId='c_'+rndCode(10);
+const TOPIC_STATE=`mpcc_ipo_xmas_2026/${ROOM}/state`;
+const TOPIC_PRESENCE=`mpcc_ipo_xmas_2026/${ROOM}/presence`;
+const TOPIC_VAULT=`mpcc_ipo_xmas_2026/${ROOM}/vault`;
 let mqttClient=null;
 
-let BC=null;
-try{if(typeof BroadcastChannel!=='undefined')BC=new BroadcastChannel('xg9_'+ROOM)}catch(e){}
-
-function toast(msg){
-  const el=$('#toast');
-  if(!el)return;
-  el.textContent=msg;el.classList.add('on');
-  clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2400);
+function saveOv(){
+  safeSet('xg_ov_'+ROOM,JSON.stringify(OV));
+  if(HOST){saveVaultCloud();pub();}
 }
-
-function ovSet(fn){
-  fn(OV);
-  safeSet('xg_words9',JSON.stringify(OV));
-  rebuildCats();
-  if(HOST){pub();saveVaultCloud()}
-}
-function applyCloudWords(w){
-  if(!w||typeof w!=='object')return;
-  const next={extra:Array.isArray(w.extra)?w.extra:[],add:w.add&&typeof w.add==='object'?w.add:{},del:w.del&&typeof w.del==='object'?w.del:{}};
-  if(JSON.stringify(next)===JSON.stringify(OV))return;
-  OV=next;
-  safeSet('xg_words9',JSON.stringify(OV));
-  rebuildCats();
-  for(const c of OV.extra)if(!S.cats.includes(c.id))S.cats.push(c.id);
-  S.cats=S.cats.filter(id=>CATS.some(c=>c.id===id));
-  save();
-  if(HOST&&$('#setup').classList.contains('on')){renderSetup();renderWords()}
-}
-
-function shareUrls(){
-  const u=new URL(location.href.split('?')[0]);
-  u.searchParams.set('room',ROOM);
-  const pubU=u.toString();
-  u.searchParams.set('pin',PIN);
-  return {pub:pubU,sec:u.toString()};
-}
-function copyText(txt){
-  if(navigator.clipboard&&window.isSecureContext){
-    navigator.clipboard.writeText(txt).then(()=>toast(t('copied'))).catch(()=>fbCopy(txt));
-  }else fbCopy(txt);
-}
-function fbCopy(txt){
-  const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
-  document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(t('copied'))}catch(e){}ta.remove();
-}
-
-function okState(d){
-  return d&&typeof d==='object'&&Array.isArray(d.teams)&&d.teams.length>=2&&typeof d.ph==='string'&&['setup','ready','play','sum','win'].includes(d.ph)&&Number.isFinite(d.ti)&&Number.isFinite(d.turn);
-}
-
 function saveVaultCloud(){
   if(!HOST||!mqttClient||!mqttClient.connected)return;
-  try{mqttClient.publish(TOPIC_VAULT,JSON.stringify({v:1,ts:Date.now(),words:OV}),{qos:1,retain:true})}catch(e){}
+  try{mqttClient.publish(TOPIC_VAULT,JSON.stringify({v:1,ts:Date.now(),ov:OV}),{qos:1,retain:true})}catch(e){}
 }
 
-function sendStatePacket(d){
-  if(!HOST)return;
-  if(BC)try{BC.postMessage({type:'state',data:d})}catch(e){}
+function sendNetMsg(msg){
+  if(BC)try{BC.postMessage(msg)}catch(e){}
   if(mqttClient&&mqttClient.connected){
-    try{mqttClient.publish(TOPIC_STATE,JSON.stringify({type:'state',data:d,ts:Date.now()}),{qos:0,retain:true})}catch(e){}
+    try{
+      if(msg.t==='state')mqttClient.publish(TOPIC_STATE,JSON.stringify(msg.d),{qos:1,retain:true});
+      else if(msg.t==='hi')mqttClient.publish(TOPIC_PRESENCE,JSON.stringify({id:msg.id,nm:msg.nm,ti:msg.ti,ts:Date.now()}),{qos:0,retain:false});
+      else if(msg.t==='act'||msg.t==='pick')mqttClient.publish(TOPIC_PRESENCE,JSON.stringify({cmd:msg.t,act:msg.act||'',nm:msg.nm||'',ti:msg.ti||0,ts:Date.now()}),{qos:1,retain:false});
+    }catch(e){}
   }
 }
 
-function sendPresencePacket(){
-  if(HOST)return;
-  const payload={type:'presence',cid:myClientId,nm:ME.nm||'',tm:ME.tm||'',ts:Date.now()};
-  if(BC)try{BC.postMessage(payload)}catch(e){}
-  if(mqttClient&&mqttClient.connected){
-    try{mqttClient.publish(TOPIC_PRESENCE,JSON.stringify(payload),{qos:0,retain:true})}catch(e){}
+function applyIncomingState(d){
+  if(!d||!d.teams)return;
+  if(d.words){OV=d.words;safeSet('xg_ov_'+ROOM,JSON.stringify(OV));rebuildCats();if(HOST){renderSetup();renderWords()}}
+  if(!HOST){
+    ST=d;
+    renderPlayer();
   }
 }
 
-function handleIncomingPacket(msg,ageMs){
-  if(!msg||typeof msg!=='object')return;
-  if(msg.type==='state'&&okState(msg.data)){
-    if(HOST){
-      if(msg.data.words)applyCloudWords(msg.data.words);
-    }else{
-      ST=msg.data;
-      stAt=Date.now()-(ageMs||0);
-      renderPlayer();
-    }
-  }else if(msg.type==='presence'&&msg.cid&&msg.cid!==myClientId){
-    if(msg.nm){
-      PEERS_MAP[msg.cid]={nm:msg.nm,tm:msg.tm,ts:msg.ts||Date.now()};
-    }else{
-      delete PEERS_MAP[msg.cid];
-    }
-    renderWho();
-  }else if(msg.type==='action'&&HOST&&G&&$('#play').classList.contains('on')){
-    if(msg.turn===G.turn&&['ok','tabu','skip'].includes(msg.act)){
-      mark(msg.act);
-    }
-  }else if(msg.type==='pickEx'&&HOST&&G&&$('#ready').classList.contains('on')){
-    if(msg.turn===G.turn&&typeof msg.ex==='string'&&msg.ex.trim()){
-      const tm=G.teams[G.ti];
-      const match=tm.p.find(p=>normNm(p)===normNm(msg.ex));
-      if(match){
-        G.ex=match;
-        ready();
-      }
-    }
-  }
-}
-
-if(BC){
-  BC.onmessage=e=>{
-    const m=e.data;
-    if(!m)return;
-    if(m.type==='who'&&HOST){pub();return}
-    handleIncomingPacket(m,0);
-  };
-}
-
-function startRealtime(){
-  if(typeof mqtt==='undefined'){
-    setTimeout(startRealtime,400);
-    return;
-  }
-  try{
-    mqttClient=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{
-      clientId:'mpcc_'+myClientId+'_'+rnd(4),
-      clean:true,
-      reconnectPeriod:2500,
-      connectTimeout:8000
-    });
-    mqttClient.on('connect',()=>{
-      const ns=$('#netStatus');if(ns)ns.textContent='Online ✓';
-      mqttClient.subscribe(TOPIC_STATE);
-      mqttClient.subscribe(TOPIC_BASE+'/presence/+');
-      mqttClient.subscribe(TOPIC_VAULT);
-      if(HOST){
-        mqttClient.subscribe(TOPIC_BASE+'/action');
-        pub();
-      }else{
-        sendPresencePacket();
-      }
-    });
-    mqttClient.on('message',(topic,buf)=>{
-      try{
-        const msg=JSON.parse(buf.toString());
-        if(topic===TOPIC_VAULT&&msg&&msg.words){
-          if(HOST)applyCloudWords(msg.words);
-          return;
-        }
-        const age=msg&&msg.ts?Math.max(0,Date.now()-msg.ts):0;
-        handleIncomingPacket(msg,age);
-      }catch(e){}
-    });
-  }catch(e){}
+function onPeerSignal(p){
+  if(!p||!p.id||!p.nm)return;
+  PEERS_MAP[p.id]={id:p.id,nm:p.nm,ti:p.ti,ts:Date.now()};
+  if(HOST)renderWho();
 }
 
 function getPeers(){
   const now=Date.now();
-  const out=[];
-  for(const cid of Object.keys(PEERS_MAP)){
-    const p=PEERS_MAP[cid];
-    if(!p||!p.nm||now-(p.ts||0)>180000){delete PEERS_MAP[cid];continue}
-    out.push(p);
-  }
-  return out;
+  return Object.values(PEERS_MAP).filter(x=>x&&x.nm&&(now-(x.ts||0))<45000);
 }
 
+function handleNetPacket(m){
+  if(!m||!m.t)return;
+  if(m.t==='state')applyIncomingState(m.d);
+  else if(m.t==='hi')onPeerSignal(m);
+  else if(m.t==='act'&&HOST&&G&&$('#play').classList.contains('on')&&!G.paused){
+    if(m.act==='ok'||m.act==='tabu'||m.act==='skip')mark(m.act);
+  }
+  else if(m.t==='pick'&&HOST&&G&&$('#ready').classList.contains('on')&&m.nm){
+    G.ex=m.nm;
+    ready();
+  }
+  else if(m.t==='who'&&HOST)pub();
+}
+
+if(BC){BC.onmessage=e=>handleNetPacket(e.data)}
+
+function initRealtimeTransport(){
+  const s=document.createElement('script');
+  s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
+  s.async=true;
+  s.onload=()=>{
+    if(!window.mqtt)return;
+    try{
+      mqttClient=window.mqtt.connect('wss://broker.emqx.io:8084/mqtt',{
+        clientId:'xg_'+ROOM+'_'+myClientId,
+        clean:true,
+        connectTimeout:8000,
+        reconnectPeriod:3000
+      });
+      mqttClient.on('connect',()=>{
+        mqttClient.subscribe(TOPIC_STATE,{qos:1});
+        mqttClient.subscribe(TOPIC_PRESENCE,{qos:0});
+        if(HOST){
+          mqttClient.subscribe(TOPIC_VAULT,{qos:1});
+          pub();
+        }else if(ME.nm){
+          pingHost();
+        }
+      });
+      mqttClient.on('message',(topic,payload)=>{
+        try{
+          const data=JSON.parse(payload.toString());
+          if(topic===TOPIC_STATE)applyIncomingState(data);
+          else if(topic===TOPIC_VAULT&&HOST&&data&&data.ov){
+            const localEmpty=(!OV.custom||!OV.custom.length)&&(!OV.add||!Object.keys(OV.add).length)&&(!OV.del||!Object.keys(OV.del).length);
+            if(localEmpty){OV=data.ov;safeSet('xg_ov_'+ROOM,JSON.stringify(OV));rebuildCats();renderSetup();renderWords();pub()}
+          }
+          else if(topic===TOPIC_PRESENCE){
+            if(data&&data.cmd==='act'&&HOST&&G&&$('#play').classList.contains('on')&&!G.paused){
+              if(data.act==='ok'||data.act==='tabu'||data.act==='skip')mark(data.act);
+            }else if(data&&data.cmd==='pick'&&HOST&&G&&$('#ready').classList.contains('on')&&data.nm){
+              G.ex=data.nm;ready();
+            }else{
+              onPeerSignal(data);
+            }
+          }
+        }catch(e){}
+      });
+    }catch(e){}
+  };
+  document.head.appendChild(s);
+}
+initRealtimeTransport();
+
+function sendStatePacket(d){
+  sendNetMsg({t:'state',d});
+}
+
+function shareUrls(){
+  const base=location.href.split('?')[0];
+  return{pub:`${base}?room=${ROOM}`,sec:`${base}?room=${ROOM}&pin=${PIN}`};
+}
+function normNm(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function copyTxt(txt,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent=t('copied');setTimeout(()=>btn.textContent=o,1400)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>fbCopy(txt,done));
+  else fbCopy(txt,done);
+}
+function fbCopy(txt,cb){const i=document.createElement('input');i.value=txt;document.body.appendChild(i);i.select();try{document.execCommand('copy')}catch(e){}i.remove();cb()}
+
 function renderWho(){
-  const el=$('#whoList');if(!el)return;
   const list=getPeers();
-  if(!list.length){el.textContent=t('onlineEmpty');return}
-  el.innerHTML=list.map(p=>`<span style="display:inline-flex;align-items:center;gap:5px;background:var(--sky);border:1px solid #cde0f5;border-radius:999px;padding:3px 10px;margin:2px;font-weight:800;color:var(--navy)">${esc(p.nm)} <small style="color:var(--muted);font-weight:700">· ${esc(p.tm||t('unassigned'))}</small></span>`).join('');
+  const box=$('#whoList'),btn=$('#bPull');
+  if(!box)return;
+  if(!list.length){box.innerHTML=`<span style="font-size:12.5px;color:var(--muted)">${esc(t('onlineEmpty'))}</span>`;if(btn)btn.style.display='none';return}
+  box.innerHTML=list.map(p=>{
+    const tm=S.teams.find(x=>x.p.some(m=>normNm(m)===normNm(p.nm)));
+    return `<span class="pchip"><i></i>${esc(p.nm)} <span style="color:var(--muted);font-weight:600">(${esc(tm?tm.n:t('unassigned'))})</span></span>`;
+  }).join('');
+  if(btn){btn.style.display='inline-flex';btn.textContent=t('pullBtn')}
 }
 
 function pullPlayers(){
   const list=getPeers();
   let added=0;
   list.forEach(p=>{
-    const idx=S.teams.findIndex(x=>normNm(x.n)===normNm(p.tm||''));
-    const ti=idx>=0?idx:0;
-    if(!S.teams[ti].p.some(x=>normNm(x)===normNm(p.nm))){
-      S.teams[ti].p.push(p.nm);
-      added++;
+    const already=S.teams.some(tm=>tm.p.some(x=>normNm(x)===normNm(p.nm)));
+    if(already)return;
+    let minIdx=0;
+    for(let i=1;i<S.teams.length;i++){
+      if(S.teams[i].p.length<S.teams[minIdx].p.length)minIdx=i;
     }
+    S.teams[minIdx].p.push(p.nm);
+    added++;
   });
   save();renderTeams();pub();
   toast(t('pulled')(added));
@@ -790,37 +1134,53 @@ function pullPlayers(){
 function pub(){
   if(!HOST)return;
   const ph=$('#win').classList.contains('on')?'win':$('#sum').classList.contains('on')?'sum':$('#play').classList.contains('on')?'play':$('#ready').classList.contains('on')?'ready':'setup';
-  const d=G?{v:1,ts:Date.now(),ph,teams:G.teams.map(x=>({n:x.n,sc:x.sc,p:x.p})),ti:G.ti,turn:G.turn,goal:G.goal||15,ex:G.ex,rem:G.rem,paused:G.paused,endAt:G.endAt,card:ph==='play'?(G.deck[G.idx]||null):null,last:G.hist[G.hist.length-1]||null,tp:G.tp,words:OV}
-    :{v:1,ts:Date.now(),ph:'setup',teams:S.teams.map(x=>({n:x.n,sc:0,p:x.p})),ti:0,turn:0,goal:S.goal||15,ex:'',rem:S.sec,paused:false,endAt:0,card:null,last:null,tp:0,words:OV};
+  const d=G?{v:1,ts:Date.now(),ph,teams:G.teams.map(x=>({n:x.n,sc:x.sc,p:x.p})),ti:G.ti,turn:G.turn,goal:G.goal||15,diff:G.diff||'med',ex:G.ex,rem:G.rem,paused:G.paused,endAt:G.endAt,card:ph==='play'?(G.deck[G.idx]||null):null,last:G.hist[G.hist.length-1]||null,tp:G.tp,words:OV}
+    :{v:1,ts:Date.now(),ph:'setup',teams:S.teams.map(x=>({n:x.n,sc:0,p:x.p})),ti:0,turn:0,goal:S.goal||15,diff:S.diff||'med',ex:'',rem:S.sec,paused:false,endAt:0,card:null,last:null,tp:0,words:OV};
   sendStatePacket(d);
 }
+function pingHost(){
+  if(HOST||!ME.nm)return;
+  sendNetMsg({t:'hi',id:ME.id,nm:ME.nm,ti:ME.ti});
+}
 
-function save(){safeSet('xg_v9',JSON.stringify(S))}
-function show(id){$$('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo({top:0,behavior:'smooth'})}
+/* Decorative lights & gentle snow */
+(function decor(){
+  const cols=['#e53935','#43a047','#fb8c00','#00a0dd','#fdd835'];
+  const fill=(el,n)=>{if(!el)return;let h='';for(let i=0;i<n;i++)h+=`<span class="bulb" style="--c:${cols[i%cols.length]};--d:${(i*.28)%2.4}s"></span>`;el.innerHTML=h};
+  fill($('#lightsTop'),28);
+  fill($('#lightsBot'),28);
+  fill($('#lightsLeft'),16);
+  fill($('#lightsRight'),16);
+  let s='';
+  for(let i=0;i<28;i++)s+=`<i style="left:${(i*3.6)%100}%;font-size:${12+(i%4)*5}px;animation-duration:${8+(i%6)*2}s;animation-delay:-${i*.9}s">❄</i>`;
+  $('#snow').innerHTML=s;
+})();
 
-let actx=null;
+/* Soft, gentle Web Audio sound effects (kept low so it never startles) */
+let AC=null;
+function tone(freq,dur,type='sine',delay=0,vol=0.055){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const o=AC.createOscillator(),g=AC.createGain();
+    const now=AC.currentTime+delay;
+    o.type=type;o.frequency.setValueAtTime(freq,now);
+    g.gain.setValueAtTime(0.0001,now);
+    g.gain.exponentialRampToValueAtTime(vol,now+0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
+    o.connect(g);g.connect(AC.destination);
+    o.start(now);o.stop(now+dur+0.02);
+  }catch(e){}
+}
 function beep(kind){
   try{
-    const AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC)return;
-    if(!actx)actx=new AC();
-    if(actx.state==='suspended')actx.resume();
-    const now=actx.currentTime;
-    const tone=(freq,dur,type,delay,vol)=>{
-      const o=actx.createOscillator(),g=actx.createGain();
-      o.type=type||'sine';
-      o.frequency.setValueAtTime(freq,now+(delay||0));
-      g.gain.setValueAtTime(vol||0.12,now+(delay||0));
-      g.gain.exponentialRampToValueAtTime(0.001,now+(delay||0)+dur);
-      o.connect(g);g.connect(actx.destination);
-      o.start(now+(delay||0));o.stop(now+(delay||0)+dur);
-    };
-    if(kind==='ok'){tone(587.33,0.11,'triangle',0,0.14);tone(880,0.18,'triangle',0.09,0.16)}
-    else if(kind==='tabu'){tone(180,0.22,'sawtooth',0,0.14);tone(135,0.28,'sawtooth',0.14,0.14)}
-    else if(kind==='skip'){tone(420,0.1,'sine',0,0.09)}
-    else if(kind==='tick'){tone(740,0.07,'sine',0,0.08)}
-    else if(kind==='end'){tone(523.25,0.14,'triangle',0,0.14);tone(392,0.16,'triangle',0.13,0.14);tone(329.63,0.32,'triangle',0.26,0.16)}
-    else if(kind==='win'){tone(523.25,0.12,'triangle',0,0.15);tone(659.25,0.12,'triangle',0.11,0.15);tone(783.99,0.14,'triangle',0.22,0.15);tone(1046.5,0.35,'triangle',0.34,0.18)}
+    if(kind==='ok'){tone(587.33,0.11,'triangle',0,0.065);tone(880,0.18,'triangle',0.09,0.075)}
+    else if(kind==='tabu'){tone(190,0.20,'triangle',0,0.07);tone(145,0.24,'triangle',0.13,0.07)}
+    else if(kind==='skip'){tone(420,0.09,'sine',0,0.045)}
+    else if(kind==='clock'){tone(520,0.028,'sine',0,0.018)}
+    else if(kind==='tick'){tone(784,0.055,'sine',0,0.038)}
+    else if(kind==='end'){tone(523.25,0.14,'triangle',0,0.065);tone(392,0.16,'triangle',0.13,0.065);tone(329.63,0.30,'triangle',0.26,0.075)}
+    else if(kind==='win'){tone(523.25,0.12,'triangle',0,0.07);tone(659.25,0.12,'triangle',0.11,0.07);tone(783.99,0.14,'triangle',0.22,0.07);tone(1046.5,0.32,'triangle',0.34,0.08)}
   }catch(e){}
 }
 
@@ -831,10 +1191,16 @@ function applyLang(){
   $('#bHow').textContent=t('howBtn');
   $('#howH').textContent=t('howH');
   $('#howList').innerHTML=t('how').map(x=>`<li>${esc(x)}</li>`).join('');
+  const db=t('demoBtns');
+  $('#howDemo').innerHTML=`<div class="demo-lbl">${esc(t('demoLbl'))}</div><div class="demo-card"><div class="demo-top"><small>${esc(t('demoTag'))}</small><strong>${esc(t('demoWord'))}</strong></div><div class="demo-no">${t('demoNo').map(w=>`<div>🚫 ${esc(w)}</div>`).join('')}</div></div><div class="demo-acts"><div class="d-no"><span>${esc(db.no[0])}</span><small>${esc(db.no[1])}</small></div><div class="d-sk"><span>${esc(db.sk[0])}</span><small>${esc(db.sk[1])}</small></div><div class="d-ok"><span>${esc(db.ok[0])}</span><small>${esc(db.ok[1])}</small></div></div><div class="demo-tip">${esc(t('demoTip'))}</div>`;
   $('#bCloseHow').textContent=t('gotIt');
   $('#bSpec').textContent='📺 '+t('specBtn');
   $('#rCodeLbl').textContent=`${t('roomLbl')}: ${ROOM}`;
-  if(HOST){renderSetup();renderWords()}else renderPlayer();
+  if(HOST){
+    renderSetup();renderWords();
+    if(G&&$('#play').classList.contains('on'))nextCard();
+    if(G&&$('#ready').classList.contains('on'))ready();
+  }else renderPlayer();
 }
 
 function updCount(){
@@ -844,7 +1210,7 @@ function updCount(){
 }
 
 function readForm(){
-  S.sec=+$('#sTime').value;S.goal=+$('#sTarget').value||15;S.skip=+$('#sSkip').value;
+  S.sec=+$('#sTime').value;S.goal=+$('#sTarget').value||15;S.diff=$('#sDiff').value||'med';S.skip=+$('#sSkip').value;
   S.cats=[...$$('.cat input:checked')].map(i=>i.value);
   S.teams=[...$$('#teamList .trow')].map((r,i)=>({
     n:r.querySelector('.tn').value.trim()||t('defTeams')[i],
@@ -852,19 +1218,24 @@ function readForm(){
   }));
 }
 
-function renderTeams(){
-  $('#teamList').innerHTML=S.teams.map((tm,i)=>`
-    <div class="trow" style="--c:${COL[i%COL.length]}">
-      <span class="dot"></span>
-      <input class="tn" value="${esc(tm.n)}" placeholder="${esc(t('defTeams')[i])}">
-      <input class="tp" value="${esc(tm.p.join(', '))}" placeholder="Ana, Bruno, Carla">
-      <button type="button" class="xbtn" data-del="${i}">×</button>
-    </div>`).join('');
-  $('#bAdd').disabled=S.teams.length>=6;
-}
+function save(){safeSet('xg_v9',JSON.stringify(S))}
 
 function renderSetup(){
-  $('#sTime').value=S.sec;$('#sTarget').value=S.goal||15;$('#sSkip').value=S.skip;
+  $('#sTime').value=S.sec;$('#sTarget').value=S.goal||15;$('#sDiff').value=S.diff||'med';$('#sSkip').value=S.skip;
+  $('#t1').textContent=t('t1');$('#lTime').textContent=t('turnSec');$('#lTarget').textContent=t('targetPts');$('#lDiff').textContent=t('diff');$('#lSkip').textContent=t('skips');
+  const doOpts=t('diffOpts');
+  if(doOpts){
+    $('#sDiff').options[0].text=doOpts.easy;
+    $('#sDiff').options[1].text=doOpts.med;
+    $('#sDiff').options[2].text=doOpts.hard;
+  }
+  $('#t2').textContent=t('t2');$('#bEditW').textContent=t('editW');$('#newCatName').placeholder=t('newCatPh');$('#bAddCat').textContent='+ '+t('newCat');
+  $('#t3').textContent=t('t3');$('#t3h').textContent=t('t3h');
+  $('#bDraw').textContent=t('draw');$('#bStart').textContent=t('start');
+  $('#shareH').textContent=t('shareH');$('#shareP').textContent=t('shareP');
+  $('#pubL').textContent=t('pubL');$('#secL').textContent=t('secL');
+  $('#cpPub').textContent=t('copyBtn');$('#cpSec').textContent=t('copyBtn');
+  $('#onlineH').textContent=t('onlineH');
   $('#cats').innerHTML=CATS.map(c=>`<label class="cat"><input type="checkbox" value="${c.id}"${S.cats.includes(c.id)?' checked':''}><span class="box">${c.ico} ${esc(t('cats')[c.id]||c.name||c.id)}</span></label>`).join('');
   $$('.cat input').forEach(i=>i.addEventListener('change',()=>{updCount();readForm();save()}));
   updCount();
@@ -879,7 +1250,7 @@ function renderWords(){
     const cards=catCards(c.id);
     return `<div class="wcat">
       <div class="wcat-h"><span>${c.ico} ${esc(t('cats')[c.id]||c.name||c.id)} (${cards.length})</span>${c.custom?`<button type="button" class="btn b-ghost" data-delcat="${c.id}" style="padding:4px 9px;font-size:11.5px;color:#b91c1c">${esc(t('delList'))}</button>`:''}</div>
-      <div>${cards.map(x=>`<span class="wchip"><b>${esc(x.w)}</b><span>(${esc(x.no.join(', '))})</span><button type="button" data-rmw="${c.id}" data-w="${esc(x.w)}" title="${esc(t('delCard'))}">×</button></span>`).join('')}</div>
+      <div>${cards.map(x=>{const ct=cardText(x);return`<span class="wchip"><b>${esc(ct.w)}</b><span>(${esc(ct.no.join(', '))})</span><button type="button" data-rmw="${c.id}" data-w="${esc(x.w)}" title="${esc(t('delCard'))}">×</button></span>`}).join('')}</div>
       <div class="wadd">
         <input class="nw" placeholder="${esc(t('wPh'))}">
         <input class="nno" placeholder="${esc(t('noPh'))}">
@@ -887,6 +1258,20 @@ function renderWords(){
       </div>
     </div>`;
   }).join('');
+}
+
+function renderTeams(){
+  const box=$('#teamList');
+  box.innerHTML=S.teams.map((tm,i)=>`
+    <div class="trow">
+      <span class="dot" style="background:${COL[i%COL.length]}"></span>
+      <input class="tn" value="${esc(tm.n)}" placeholder="${esc(t('defTeams')[i])}">
+      <input class="tp" value="${esc(tm.p.join(', '))}" placeholder="Ana, Bruno, Carla">
+      <button type="button" class="icon-btn" data-del="${i}" ${S.teams.length<=2?'disabled':''} aria-label="Remove">×</button>
+    </div>`).join('');
+  $('#bAddT').disabled=S.teams.length>=6;
+  box.querySelectorAll('input').forEach(el=>el.addEventListener('change',()=>{readForm();save();renderWho();pub()}));
+  box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{readForm();S.teams.splice(+b.dataset.del,1);save();renderTeams();pub()}));
 }
 
 function drawTeams(){
@@ -898,16 +1283,19 @@ function drawTeams(){
   save();renderTeams();pub();
 }
 
-function buildDeck(ids){
-  const list=ids.flatMap(id=>catCards(id).map(c=>({...c,cat:id})));
-  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
-  return list;
+function show(id){
+  $$('.screen').forEach(s=>s.classList.remove('on'));
+  $(id).classList.add('on');
 }
 
-function scores(elId,list,cur){
-  const arr=list||(G?G.teams:[]);
-  const ci=cur!==undefined?cur:(G?G.ti:-1);
-  $(elId).innerHTML=arr.map((x,i)=>`<div class="sc${i===ci?' now':''}" style="--c:${COL[i%COL.length]}"><div class="nm"><span class="dot"></span><span>${esc(x.n)}</span></div><div class="pt">${x.sc}</div></div>`).join('');
+function renderSb(el,teams,cur){
+  el.innerHTML=teams.map((tm,i)=>`<div class="sc${i===cur?' cur':''}"><span class="nm"><span class="dot" style="background:${COL[i%COL.length]}"></span>${esc(tm.n)}</span><span class="pt">${tm.sc}</span></div>`).join('');
+}
+
+function buildDeck(catIds){
+  const list=catIds.flatMap(id=>catCards(id).map(c=>({...c,cat:id})));
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  return list;
 }
 
 function newGame(){
@@ -916,98 +1304,112 @@ function newGame(){
   if(!deck.length){show('#setup');toast(t('needW'));return}
   if(S.teams.length<2){show('#setup');toast(t('needT'));return}
   const teams=S.teams.map(x=>({...x,sc:0,p:[...x.p]}));
-  G={teams,deck,idx:0,turn:0,ti:0,goal:S.goal||15,sec:S.sec,skip:S.skip,ex:'',hist:[],tp:0,sk:0,rem:S.sec,paused:false,tId:null,endAt:0};
+  G={teams,deck,idx:0,turn:0,ti:0,goal:S.goal||15,diff:S.diff||'med',sec:S.sec,skip:S.skip,ex:'',hist:[],tp:0,sk:0,rem:S.sec,paused:false,tId:null,endAt:0};
   ready();
 }
 
 function ready(){
-  clearInterval(G.tId);
-  G.ti=G.turn%G.teams.length;
   const tm=G.teams[G.ti];
-  if(!G.ex||!tm.p.some(p=>normNm(p)===normNm(G.ex))){
-    G.ex=tm.p.length?tm.p[0]:'';
-  }
-  $('#rK').textContent=t('turnOf')(G.turn+1,G.goal);
+  if(!G.ex||!tm.p.includes(G.ex))G.ex=tm.p.length?tm.p[0]:t('someone');
+  renderSb($('#sb1'),G.teams,G.ti);
+  $('#rRound').textContent=t('turnOf')(G.turn+1,G.goal||15);
   $('#rTeam').textContent=t('vez')(tm.n);
-  $('#rWho').innerHTML=`${esc(t('explains'))}<span style="--c:${COL[G.ti]}">${esc(G.ex||t('someone'))}</span>`;
-  const wrap=$('#rPickWrap');
+  $('#rSpkLbl').textContent=t('explains');
+  $('#rSpk').textContent=G.ex;
   if(tm.p.length){
-    wrap.innerHTML=`<div style="font-size:12px;font-weight:700;color:#475467;margin-bottom:8px">${esc(t('pickExplainerHost'))}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${tm.p.map(p=>{
-        const sel=normNm(p)===normNm(G.ex);
-        return `<button type="button" class="btn" data-host-ex="${esc(p)}" style="padding:7px 12px;font-size:12px;border-radius:999px;background:${sel?COL[G.ti]:'#f2f4f7'};color:${sel?'#fff':'#1d2939'};border:2px solid ${sel?COL[G.ti]:'#d0d5dd'}">${sel?'✓ ':''}${esc(p)}</button>`;
-      }).join('')}</div>`;
+    $('#hPickBox').style.display='block';
+    $('#hPickLbl').textContent=t('pickExplainerHost');
+    $('#hPickList').innerHTML=tm.p.map(nm=>`<button type="button" class="pick-btn${nm===G.ex?' sel':''}" data-hpick="${esc(nm)}">${esc(nm)}</button>`).join('');
   }else{
-    wrap.innerHTML='';
+    $('#hPickBox').style.display='none';
   }
   $('#rTip').textContent=t('readyTip');
-  $('#rHero').style.setProperty('--c',COL[G.ti]);
-  scores('#sReady');show('#ready');pub();
+  $('#bGoTurn').textContent=t('startTurn');
+  $('#bSkipTurn').textContent=t('skipTurn');
+  show('#ready');
+  pub();
 }
 
 function startTurn(){
   G.hist=[];G.tp=0;G.sk=0;G.rem=G.sec;G.paused=false;
-  const tm=G.teams[G.ti];
-  $('#pDot').style.background=COL[G.ti];
-  $('#pTeam').textContent=`${tm.n} · ${G.ex||t('explLine')}`;
-  $('#lSkip').textContent=t('skip');
-  $('#bPause').textContent=t('pause');
+  G.endAt=Date.now()+G.sec*1000;
   $('#veil').classList.remove('on');
-  nextCard();updHud();show('#play');
-  resume();
+  $('#bPause').textContent=t('pause');
+  $('#pTeam').textContent=G.teams[G.ti].n;
+  $('#pSpk').textContent=G.ex;
+  $('#pExpl').textContent=t('explLine');
+  $('#bEndTurn').textContent=t('endNow');
+  $('#lTabu').textContent=t('tabu');
+  $('#lSkp').textContent=t('skip');
+  $('#lOk').textContent=t('ok');
+  updHud();
+  nextCard();
+  show('#play');
+  clearInterval(G.tId);
+  G.tId=setInterval(tick,250);
+  pub();
 }
 
 function nextCard(){
   if(G.idx>=G.deck.length)G.idx=0;
   const c=G.deck[G.idx];
+  const ct=cardText(c);
   const catObj=CATS.find(x=>x.id===c.cat);
-  $('#cTag').textContent=`${t('cats')[c.cat]||(catObj&&catObj.name)||c.cat} · ${t('lv')[c.lv]||''}`;
-  $('#cWord').textContent=c.w;
-  $('#cNo').innerHTML=c.no.map(w=>`<li>${esc(w)}</li>`).join('');
+  $('#cTag').textContent=`${t('cats')[c.cat]||(catObj&&catObj.name)||c.cat} · ${t('diffOpts')[G.diff||'med']||''}`;
+  $('#cWord').textContent=ct.w;
+  $('#cNo').innerHTML=ct.no.map(w=>`<li>${esc(w)}</li>`).join('');
   pub();
 }
 
-function resume(){
-  clearInterval(G.tId);
-  G.paused=false;
-  G.endAt=Date.now()+G.rem*1000;
-  $('#veil').classList.remove('on');
-  $('#bPause').textContent=t('pause');
-  pub();
-  G.tId=setInterval(tick,250);
+function updHud(){
+  renderSb($('#sb2'),G.teams,G.ti);
+  $('#tVal').textContent=G.rem;
+  $('#tBox').classList.toggle('low',G.rem<=10);
+  const left=G.skip>=99?'∞':Math.max(0,G.skip-G.sk);
+  $('#skLeft').textContent=LANG==='pt'?`${left} rest.`:`${left} left`;
+  $('#bSkip').disabled=G.paused||(G.skip<99&&G.sk>=G.skip);
+  $('#bOk').disabled=G.paused;
+  $('#bTabu').disabled=G.paused;
 }
-function pause(){
-  clearInterval(G.tId);
-  G.paused=true;
-  G.rem=Math.max(0,Math.ceil((G.endAt-Date.now())/1000));
-  $('#veil').classList.add('on');
-  $('#bPause').textContent=t('resume');
-  pub();
-}
+
 function tick(){
   const r=Math.max(0,Math.ceil((G.endAt-Date.now())/1000));
   if(r!==G.rem){
     G.rem=r;updHud();
-    if(r>0&&r<=5)beep('tick');
+    if(r>10)beep('clock');
+    else if(r>0)beep('tick');
   }
   if(r<=0){clearInterval(G.tId);beep('end');endTurn()}
 }
-function updHud(){
-  const el=$('#timer');
-  el.textContent=G.rem;
-  el.classList.toggle('low',G.rem<=10);
-  $('#tPts').textContent=t('pts')(G.tp);
-  const left=G.skip-G.sk;
-  $('#nSkip').textContent=G.skip>=99?'∞':`${Math.max(0,left)} left`;
-  $('#bSkip').disabled=G.skip<99&&left<=0;
+
+function pause(){
+  if(G.paused)return;
+  G.paused=true;
+  clearInterval(G.tId);
+  $('#vTxt').textContent=t('paused');
+  $('#bResume').textContent=t('resume');
+  $('#veil').classList.add('on');
+  updHud();
+  pub();
+}
+
+function resume(){
+  if(!G.paused)return;
+  G.paused=false;
+  G.endAt=Date.now()+G.rem*1000;
+  $('#veil').classList.remove('on');
+  updHud();
+  G.tId=setInterval(tick,250);
+  pub();
 }
 
 function mark(act){
   const c=G.deck[G.idx];
   if(!c)return;
-  if(act==='ok'){G.tp++;G.hist.push({w:c.w,r:'ok'});beep('ok')}
-  else if(act==='tabu'){G.tp--;G.hist.push({w:c.w,r:'tabu'});beep('tabu')}
-  else if(act==='skip'){if(G.skip<99&&G.sk>=G.skip)return;G.sk++;G.hist.push({w:c.w,r:'skip'});beep('skip')}
+  const ct=cardText(c);
+  if(act==='ok'){G.tp++;G.hist.push({w:ct.w,r:'ok'});beep('ok')}
+  else if(act==='tabu'){G.tp--;G.hist.push({w:ct.w,r:'tabu'});beep('tabu')}
+  else if(act==='skip'){if(G.skip<99&&G.sk>=G.skip)return;G.sk++;G.hist.push({w:ct.w,r:'skip'});beep('skip')}
   G.idx++;
   updHud();
   nextCard();
@@ -1015,6 +1417,7 @@ function mark(act){
 
 function endTurn(){
   clearInterval(G.tId);
+  G.idx++;
   const tm=G.teams[G.ti];
   $('#mTeam').textContent=tm.n;
   $('#mPts').innerHTML=`<span>${esc(t('pts')(G.tp))}</span>`;
@@ -1022,285 +1425,296 @@ function endTurn(){
   show('#sum');
   pub();
 }
+
 function renderSum(){
-  if(!G.hist.length){$('#rList').innerHTML=`<p style="text-align:center;color:var(--muted);padding:14px">${esc(t('noCards'))}</p>`;return}
-  $('#rList').innerHTML=G.hist.map((h,i)=>`<div class="ritem"><span>${esc(h.w)}</span><span class="chip ${h.r}" data-fix="${i}">${esc(t('was')[h.r].replace(':',''))}</span></div>`).join('');
+  renderSb($('#sb3'),G.teams,G.ti);
+  $('#mTime').textContent=t('timeUp');
+  $('#mHint').textContent=t('review');
+  $('#bNextTurn').textContent=t('nextTurn');
+  $('#bFinishNow').textContent=t('finishNow');
+  const box=$('#hist');
+  if(!G.hist.length){box.innerHTML=`<div class="hrow" style="color:var(--muted);justify-content:center">${esc(t('noCards'))}</div>`;return}
+  box.innerHTML=G.hist.map((h,i)=>`<div class="hrow"><strong>${esc(h.w)}</strong><span class="tag-r r-${h.r}" data-hi="${i}">${esc(t('was')[h.r].replace(':',''))}</span></div>`).join('');
+  box.querySelectorAll('[data-hi]').forEach(el=>el.addEventListener('click',()=>{
+    const item=G.hist[+el.dataset.hi];
+    item.r=item.r==='ok'?'tabu':item.r==='tabu'?'skip':'ok';
+    G.tp=G.hist.reduce((a,x)=>a+(x.r==='ok'?1:x.r==='tabu'?-1:0),0);
+    $('#mPts').innerHTML=`<span>${esc(t('pts')(G.tp))}</span>`;
+    renderSum();
+  }));
 }
+
 function confirmTurn(){
   G.teams[G.ti].sc+=G.tp;
-  G.turn++;
   G.ex='';
-  const maxSc=Math.max(...G.teams.map(x=>x.sc));
-  if(maxSc>=(G.goal||15))finish();else ready();
+  G.turn++;
+  const goal=G.goal||15;
+  if(G.teams.some(tm=>tm.sc>=goal)){finish();return}
+  G.ti=(G.ti+1)%G.teams.length;
+  ready();
 }
+
 function finish(){
-  clearInterval(G.tId);
+  clearInterval(G&&G.tId);
+  const rank=[...G.teams].sort((a,b)=>b.sc-a.sc);
+  const tie=rank.length>1&&rank[0].sc===rank[1].sc;
+  $('#wTitle').textContent=tie?t('tie'):t('champ');
+  $('#wSub').textContent=tie?`${rank[0].n} & ${rank[1].n} (${rank[0].sc} pts)`:`${rank[0].n} · ${rank[0].sc} pts`;
+  $('#podium').innerHTML=rank.map((tm,i)=>`<div class="prow${i===0?' top':''}"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)} ${esc(tm.n)}</span><span>${tm.sc} pts</span></div>`).join('');
+  $('#bAgain').textContent=t('playAgain');
+  $('#bBackSet').textContent=t('backSet');
   beep('win');
-  const sorted=[...G.teams].sort((a,b)=>b.sc-a.sc);
-  const tie=sorted.length>1&&sorted[0].sc===sorted[1].sc;
-  $('#wK').textContent=tie?t('tie'):t('champ');
-  $('#wTeam').textContent=tie?`${sorted[0].n} & ${sorted[1].n}`:sorted[0].n;
-  $('#pod').innerHTML=sorted.map((x,i)=>`<div class="prow${i===0?' first':''}"><span>${i===0?'🏆 ':''}${esc(x.n)}</span><span>${x.sc} pts</span></div>`).join('');
   show('#win');
   pub();
 }
 
-function myTeam(){
-  if(!ST||!ME.nm)return -1;
-  const byName=ST.teams.findIndex(x=>Array.isArray(x.p)&&x.p.some(p=>normNm(p)===normNm(ME.nm)));
-  if(byName>=0)return byName;
-  if(ME.tm)return ST.teams.findIndex(x=>normNm(x.n)===normNm(ME.tm));
-  return -1;
-}
+/* Remote player & Big Screen (TV) view */
 function renderPlayer(){
-  if(!HOST){
-    $('#setup').classList.remove('on');$('#ready').classList.remove('on');$('#play').classList.remove('on');$('#sum').classList.remove('on');$('#win').classList.remove('on');
-    $('#remote').classList.add('on');
-  }
-  $('#remRoom').textContent=`${t('roomLbl')}: ${ROOM}`;
-  if($('#joinIntro'))$('#joinIntro').textContent=t('joinIntro');
-  if($('#jNameLbl'))$('#jNameLbl').textContent=t('yourName');
-  if($('#jName'))$('#jName').placeholder=t('namePh');
-  if($('#bJoin'))$('#bJoin').textContent=t('joinBtn');
-  if($('#bChgMe'))$('#bChgMe').textContent=t('changeBtn');
-  const teams=(ST&&ST.teams)||S.teams;
+  show('#remote');
+  const box=$('#remote');
+  const teams=(ST&&ST.teams&&ST.teams.length)?ST.teams:S.teams;
+  $('#bSpec').style.display='inline-flex';
+  $('#bSpec').classList.toggle('active',SPEC);
 
   if(SPEC){
-    $('#joinBox').style.display='none';$('#liveBox').style.display='block';
-    $('#meTag').textContent=`📺 ${t('specH')}`;
-  }else if(!ME.nm){
-    $('#joinBox').style.display='block';$('#liveBox').style.display='none';
+    if(!ST||ST.ph==='setup'){
+      box.innerHTML=`<div class="panel center-box"><div class="badge">📺 ${esc(t('specBtn'))}</div><div class="big-name">${esc(t('specH'))}</div><p style="color:var(--muted);max-width:440px;margin:8px auto">${esc(t('specP'))}</p></div>`;
+      return;
+    }
+    const cur=ST.teams[ST.ti]||ST.teams[0]||{n:''};
+    let mid='';
+    if(ST.ph==='ready')mid=`<div class="center-box"><div class="badge">${esc(t('turnOf')(ST.turn+1,ST.goal||15))}</div><div class="big-name">${esc(t('vez')(cur.n))}</div><div class="speaker">${esc(t('explains'))}<strong>${esc(ST.ex||t('someone'))}</strong></div></div>`;
+    else if(ST.ph==='play'){
+      const rem=ST.paused?ST.rem:Math.max(0,Math.ceil((ST.endAt-Date.now())/1000));
+      const lc=ST.last?`<div class="last-card"><span class="tag-r r-${ST.last.r}">${esc(t('was')[ST.last.r].replace(':',''))}</span><span>${esc(ST.last.w)}</span></div>`:'';
+      mid=`<div class="center-box"><div class="timer${rem<=10?' low':''}" style="display:inline-flex;margin-bottom:14px"><span style="font-size:22px">⏱️</span><span class="tval" id="remTmr">${rem}</span></div><div class="big-name">${esc(t('specMsg')(cur.n))}</div><div class="speaker">${esc(t('explains'))}<strong>${esc(ST.ex||t('someone'))}</strong></div>${lc}</div>`;
+    }else if(ST.ph==='sum'){
+      const nt=ST.teams[(ST.ti+1)%ST.teams.length];
+      mid=`<div class="center-box"><div class="badge">${esc(t('timeUp'))}</div><div class="big-name">${esc(cur.n)}</div><div class="sum-pts">${esc(t('pts')(ST.tp||0))}</div>${nt?`<p style="color:var(--muted)">${esc(t('watch')(nt.n))}</p>`:''}</div>`;
+    }else if(ST.ph==='win'){
+      const rank=[...ST.teams].sort((a,b)=>b.sc-a.sc);
+      mid=`<div class="center-box"><div style="font-size:48px">🏆🎄</div><div class="big-name">${esc(t('champ'))}</div><div class="podium">${rank.map((tm,i)=>`<div class="prow${i===0?' top':''}"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)} ${esc(tm.n)}</span><span>${tm.sc} pts</span></div>`).join('')}</div></div>`;
+    }
+    box.innerHTML=`<div class="sb" id="rSb"></div><div class="panel">${mid}</div>`;
+    renderSb($('#rSb'),ST.teams,ST.ti);
     return;
-  }else{
-    $('#joinBox').style.display='none';$('#liveBox').style.display='block';
-    const mIdx=myTeam();
-    const myTeamName=mIdx>=0&&ST&&ST.teams[mIdx]?ST.teams[mIdx].n:t('unassigned');
-    $('#meTag').textContent=`👤 ${ME.nm} · ${myTeamName}`;
   }
 
-  const b=$('#rBody');
+  if(!ME.nm){
+    box.innerHTML=`<div class="panel join-box">
+      <h1>🎄 MPCC · IPO</h1>
+      <p style="color:var(--muted);margin:0 0 14px">${esc(t('joinIntro'))}</p>
+      <div class="f"><label for="rNm">${esc(t('yourName'))}</label><input id="rNm" value="${esc(ME.nm)}" placeholder="${esc(t('namePh'))}" maxlength="32"></div>
+      <button type="button" class="btn b-go" id="bJoin" style="width:100%">${esc(t('joinBtn'))}</button>
+    </div>`;
+    $('#bJoin').addEventListener('click',()=>{
+      const nm=$('#rNm').value.trim();
+      if(!nm){$('#rNm').focus();return}
+      ME.nm=nm;
+      safeSet('xg_me_'+ROOM,JSON.stringify(ME));
+      pingHost();
+      renderPlayer();
+    });
+    return;
+  }
+
+  let matchedIdx=-1;
+  teams.forEach((tm,i)=>{if((tm.p||[]).some(x=>normNm(x)===normNm(ME.nm)))matchedIdx=i});
+  if(matchedIdx>=0&&matchedIdx!==ME.ti){ME.ti=matchedIdx;safeSet('xg_me_'+ROOM,JSON.stringify(ME))}
+  const myTeam=matchedIdx>=0?teams[matchedIdx]:null;
+  const topBar=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <span class="badge" style="margin:0"><span class="dot" style="background:${matchedIdx>=0?COL[matchedIdx%COL.length]:'#94a3b8'}"></span>${esc(ME.nm)} · ${esc(myTeam?myTeam.n:t('unassigned'))}</span>
+    <button type="button" class="pill" id="bLeave" style="font-size:12px">${esc(t('changeBtn'))}</button>
+  </div>`;
+
   if(!ST||ST.ph==='setup'){
-    scores('#rScores',teams.map(x=>({n:x.n,sc:x.sc||0})),-1);
-    b.innerHTML=`<div class="hero"><div class="k">${esc(t('roomLbl'))}: ${ROOM}</div><h2>${esc(t('waitHost'))}</h2></div>`;
-    return;
-  }
-  scores('#rScores',ST.teams,ST.ti);
-  const ti=ST.ti,tn=ST.teams[ti].n,mt=myTeam();
-  const amEx=!SPEC&&!!ST.ex&&normNm(ST.ex)===normNm(ME.nm);
-
-  if(ST.ph==='ready'){
-    const tm=ST.teams[ti]||{p:[]};
-    const isMyTeam=!SPEC&&mt===ti;
-    const pickerHtml=(isMyTeam&&tm.p.length)?`
-      <div style="margin:14px auto 6px;max-width:440px;background:#f8fafc;border:1px solid #d0d5dd;border-radius:14px;padding:12px">
-        <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:8px">${esc(t('pickExplainer'))}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
-          ${tm.p.map(p=>{
-            const sel=normNm(p)===normNm(ST.ex||'');
-            return `<button type="button" class="btn" data-pick-ex="${esc(p)}" style="padding:9px 14px;font-size:13px;border-radius:999px;background:${sel?COL[ti]:'#fff'};color:${sel?'#fff':'#1d2939'};border:2px solid ${sel?COL[ti]:'#d0d5dd'}">${sel?'✓ ':''}${esc(p)}</button>`;
-          }).join('')}
-        </div>
-      </div>`:'';
-    b.innerHTML=`<div class="hero" style="--c:${COL[ti]}"><div class="k">${esc(t('turnOf')(ST.turn+1,ST.goal||15))}</div><h2>${esc(t('vez')(tn))}</h2><div class="who">${esc(t('explains'))}<span>${esc(ST.ex||t('someone'))}</span></div>${pickerHtml}<p>${esc(amEx?t('youSelected'):t('waitTimer'))}</p>${SPEC?`<p>${esc(t('watch')(ST.teams[(ti+1)%ST.teams.length].n))}</p>`:''}</div>`;
-    return;
-  }
-  if(ST.ph==='play'){
-    const rem=ST.paused?ST.rem:Math.max(0,Math.ceil((ST.endAt-Date.now())/1000));
+    box.innerHTML=`<div class="panel center-box">${topBar}<div style="font-size:38px;margin:8px 0">🎄</div><div class="big-name" style="font-size:22px">${esc(t('waitHost'))}</div></div>`;
+  }else if(ST.ph==='ready'){
+    const cur=ST.teams[ST.ti]||ST.teams[0]||{n:'',p:[]};
+    const isMyTeam=matchedIdx>=0&&matchedIdx===ST.ti;
+    const amEx=isMyTeam&&ST.ex&&normNm(ST.ex)===normNm(ME.nm);
+    const picker=isMyTeam&&cur.p&&cur.p.length?`<div class="pick-box"><div class="pick-lbl">${esc(t('pickExplainer'))}</div><div class="pick-list">${cur.p.map(nm=>`<button type="button" class="pick-btn${normNm(nm)===normNm(ST.ex)?' sel':''}" data-rpick="${esc(nm)}">${esc(nm)}</button>`).join('')}</div></div>`:'';
+    box.innerHTML=`<div class="sb" id="rSb"></div><div class="panel center-box">${topBar}
+      <div class="badge">${esc(t('turnOf')(ST.turn+1,ST.goal||15))}</div>
+      <div class="big-name">${esc(t('vez')(cur.n))}</div>
+      <div class="speaker">${esc(t('explains'))}<strong>${esc(ST.ex||t('someone'))}</strong></div>
+      ${picker}
+      <p style="color:var(--muted);max-width:420px;margin:0 auto">${esc(amEx?t('youSelected'):t('waitTimer'))}</p>
+    </div>`;
+    renderSb($('#rSb'),ST.teams,ST.ti);
+    box.querySelectorAll('[data-rpick]').forEach(b=>b.addEventListener('click',()=>{
+      sendNetMsg({t:'pick',nm:b.dataset.rpick});
+    }));
+  }else if(ST.ph==='play'){
+    const cur=ST.teams[ST.ti]||ST.teams[0]||{n:''};
+    const isMyTeam=matchedIdx>=0&&matchedIdx===ST.ti;
+    const amEx=isMyTeam&&ST.ex&&normNm(ST.ex)===normNm(ME.nm);
     const see=amEx;
-    const lastHtml=ST.last?`<div style="margin-top:12px;text-align:center;font-size:13px;font-weight:800;color:var(--navy)">${esc(t('was')[ST.last.r])} ${esc(ST.last.w)}</div>`:'';
+    const rem=ST.paused?ST.rem:Math.max(0,Math.ceil((ST.endAt-Date.now())/1000));
     let mid='';
     if(see&&ST.card){
+      const ct=cardText(ST.card);
       const catObj=CATS.find(x=>x.id===ST.card.cat);
-      mid=`<div class="card"><div class="card-top"><div class="tag">${esc(t('cats')[ST.card.cat]||(catObj&&catObj.name)||ST.card.cat)}</div><div class="word">${esc(ST.card.w)}</div></div><div class="card-no"><ul>${ST.card.no.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div><div class="veil${ST.paused?' on':''}"><strong style="font-size:20px">${esc(t('pausedMsg'))}</strong></div></div>
+      mid=`<div class="card"><div class="card-top"><div class="tag">${esc(t('cats')[ST.card.cat]||(catObj&&catObj.name)||ST.card.cat)}</div><div class="word">${esc(ct.w)}</div></div><div class="card-no"><ul>${ct.no.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div><div class="veil${ST.paused?' on':''}"><strong style="font-size:20px">${esc(t('pausedMsg'))}</strong></div></div>
       <div class="acts" style="margin-top:14px">
         <button type="button" class="btn b-no" data-ex-act="tabu"${ST.paused?' disabled':''}><span>${esc(t('tabu'))}</span><small>−1 pt</small></button>
         <button type="button" class="btn b-skip" data-ex-act="skip"${ST.paused?' disabled':''}><span>${esc(t('skip'))}</span><small>${esc(t('skip'))}</small></button>
         <button type="button" class="btn b-ok" data-ex-act="ok"${ST.paused?' disabled':''}><span>${esc(t('ok'))}</span><small>+1 pt</small></button>
       </div>`;
     }else{
-      const top=SPEC?t('specMsg')(tn):(mt===ti?t('hiddenTop'):t('guess')(tn));
-      const sub=ST.paused?t('pausedMsg'):t('listen')(ST.ex||tn);
-      mid=`<div class="hidden-card"><div class="bigq">${ST.paused?'⏸':'?'}</div><h3>${esc(top)}</h3><p>${esc(sub)}</p></div>`;
+      mid=`<div class="hidden-card"><div class="q">?</div><div style="font-size:18px;font-weight:800;margin-bottom:6px">${esc(isMyTeam?t('hiddenTop'):t('specMsg')(cur.n))}</div><div style="font-size:13.5px;opacity:.82">${esc(t('listen')(ST.ex||t('someone')))}</div></div>`;
     }
-    b.innerHTML=`<div class="hud"><div class="tbadge"><span class="dot" style="background:${COL[ti]}"></span><span>${esc(tn)}</span></div><div class="timer${rem<=10?' low':''}" id="remTmr">${rem}</div></div>${mid}${lastHtml}`;
-    return;
+    box.innerHTML=`<div class="sb" id="rSb"></div><div class="panel">${topBar}
+      <div class="hud"><div class="timer${rem<=10?' low':''}"><span style="font-size:20px">⏱️</span><span class="tval" id="remTmr">${rem}</span></div><div class="turn-meta"><strong>${esc(cur.n)}</strong> · ${esc(ST.ex||t('someone'))}</div></div>
+      <div style="text-align:center"><span class="r-role ${amEx?'exp':'wait'}">${esc(amEx?t('youDescribe'):(isMyTeam?t('guess')(cur.n):t('specMsg')(cur.n)))}</span></div>
+      <div class="card-wrap">${mid}</div>
+    </div>`;
+    renderSb($('#rSb'),ST.teams,ST.ti);
+    box.querySelectorAll('[data-ex-act]').forEach(b=>b.addEventListener('click',()=>{
+      if(ST.paused)return;
+      const act=b.dataset.exAct;
+      beep(act);
+      sendNetMsg({t:'act',act});
+    }));
+  }else if(ST.ph==='sum'){
+    const cur=ST.teams[ST.ti]||ST.teams[0]||{n:''};
+    box.innerHTML=`<div class="sb" id="rSb"></div><div class="panel center-box">${topBar}<div class="badge">${esc(t('timeUp'))}</div><div class="big-name">${esc(cur.n)}</div><div class="sum-pts">${esc(t('pts')(ST.tp||0))}</div><p style="color:var(--muted)">${esc(t('waitStart'))}</p></div>`;
+    renderSb($('#rSb'),ST.teams,ST.ti);
+  }else if(ST.ph==='win'){
+    const rank=[...ST.teams].sort((a,b)=>b.sc-a.sc);
+    box.innerHTML=`<div class="panel center-box">${topBar}<div style="font-size:46px">🏆🎄</div><div class="big-name">${esc(t('champ'))}</div><div class="podium">${rank.map((tm,i)=>`<div class="prow${i===0?' top':''}"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)} ${esc(tm.n)}</span><span>${tm.sc} pts</span></div>`).join('')}</div></div>`;
   }
-  if(ST.ph==='sum'){
-    b.innerHTML=`<div class="hero"><div class="k">${esc(t('timeUp'))}</div><h2>${esc(tn)}</h2><div class="who"><span>${esc(t('pts')(ST.tp||0))}</span></div><p>${esc(t('waitStart'))}</p></div>`;
-    return;
-  }
-  if(ST.ph==='win'){
-    const sorted=[...ST.teams].sort((a,b)=>b.sc-a.sc);
-    const tie=sorted.length>1&&sorted[0].sc===sorted[1].sc;
-    b.innerHTML=`<div class="hero"><div class="k">${esc(tie?t('tie'):t('champ'))}</div><h2>${esc(tie?`${sorted[0].n} & ${sorted[1].n}`:sorted[0].n)}</h2></div><div class="pod">${sorted.map((x,i)=>`<div class="prow${i===0?' first':''}"><span>${i===0?'🏆 ':''}${esc(x.n)}</span><span>${x.sc} pts</span></div>`).join('')}</div>`;
-  }
+  const lv=$('#bLeave');
+  if(lv)lv.addEventListener('click',()=>{ME.nm='';safeSet('xg_me_'+ROOM,JSON.stringify(ME));renderPlayer()});
 }
 
-document.addEventListener('DOMContentLoaded',()=>{
-  const snow=$('#snow');
-  for(let i=0;i<22;i++){
-    const s=document.createElement('span');s.textContent='❄';
-    s.style.left=(i*4.6)%100+'%';s.style.fontSize=(10+(i*3)%10)+'px';
-    s.style.animationDuration=(12+(i*2)%10)+'s';s.style.animationDelay=(-i*1.1)+'s';
-    snow.appendChild(s);
+/* Wire events */
+$('#bLang').addEventListener('click',()=>{LANG=LANG==='en'?'pt':'en';safeSet('xg_lang',LANG);applyLang()});
+$('#bHow').addEventListener('click',()=>$('#howModal').classList.add('on'));
+$('#bCloseHow').addEventListener('click',()=>$('#howModal').classList.remove('on'));
+$('#howModal').addEventListener('click',e=>{if(e.target===e.currentTarget)$('#howModal').classList.remove('on')});
+$('#bSpec').addEventListener('click',()=>{SPEC=!SPEC;renderPlayer()});
+
+$('#cpPub').addEventListener('click',()=>copyTxt($('#uPub').value,$('#cpPub')));
+$('#cpSec').addEventListener('click',()=>copyTxt($('#uSec').value,$('#cpSec')));
+$('#bPull').addEventListener('click',pullPlayers);
+$('#bEditW').addEventListener('click',()=>{$('#wEdWrap').classList.toggle('on');renderWords()});
+$('#bSaveW').addEventListener('click',()=>{
+  saveOv();
+  const btn=$('#bSaveW');
+  const orig=btn.textContent;
+  btn.textContent='✓ Salvo!';
+  toast(LANG==='pt'?'Ajustes das palavras salvos!':'Word changes saved!');
+  setTimeout(()=>{btn.textContent=orig},1600);
+});
+$('#bAddCat').addEventListener('click',()=>{
+  const nm=$('#newCatName').value.trim();
+  if(!nm)return;
+  const id='c_'+rndCode(6);
+  OV.custom=OV.custom||[];
+  OV.custom.push({id,name:nm,cards:[]});
+  S.cats=[...new Set([...S.cats,id])];
+  $('#newCatName').value='';
+  rebuildCats();saveOv();save();renderSetup();renderWords();
+});
+$('#wEd').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rmw]');
+  if(rm){
+    const id=rm.dataset.rmw,w=rm.dataset.w;
+    const cust=(OV.custom||[]).find(c=>c.id===id);
+    if(cust)cust.cards=(cust.cards||[]).filter(x=>x.w!==w);
+    else{
+      OV.add=OV.add||{};OV.del=OV.del||{};
+      OV.add[id]=(OV.add[id]||[]).filter(x=>x.w!==w);
+      OV.del[id]=[...new Set([...(OV.del[id]||[]),w])];
+    }
+    saveOv();renderWords();updCount();return;
   }
-  const lf=$('#lightsFrame');
-  if(lf){
-    const hCount=Math.max(12,Math.floor(window.innerWidth/48));
-    const vCount=Math.max(8,Math.floor(window.innerHeight/52));
-    [['top',hCount],['bottom',hCount],['left',vCount],['right',vCount]].forEach(([side,cnt])=>{
-      const edge=document.createElement('div');
-      edge.className='lights-edge '+side;
-      for(let i=0;i<cnt;i++)edge.appendChild(document.createElement('i'));
-      lf.appendChild(edge);
-    });
+  const dc=e.target.closest('[data-delcat]');
+  if(dc){
+    const id=dc.dataset.delcat;
+    OV.custom=(OV.custom||[]).filter(c=>c.id!==id);
+    S.cats=S.cats.filter(x=>x!==id);
+    rebuildCats();saveOv();save();renderSetup();renderWords();return;
   }
+  const ad=e.target.closest('[data-addw]');
+  if(ad){
+    const id=ad.dataset.addw,row=ad.closest('.wadd');
+    const w=row.querySelector('.nw').value.trim();
+    const no=row.querySelector('.nno').value.split(',').map(x=>x.trim()).filter(Boolean);
+    if(!w||!no.length){toast(t('needCw'));return}
+    const cust=(OV.custom||[]).find(c=>c.id===id);
+    if(cust){cust.cards=cust.cards||[];cust.cards.push({w,no,lv:1})}
+    else{OV.add=OV.add||{};OV.add[id]=OV.add[id]||[];OV.add[id].push({w,no,lv:1})}
+    saveOv();renderWords();updCount();
+  }
+});
 
-  $('#bLang').onclick=()=>{LANG=LANG==='en'?'pt':'en';safeSet('xg_lang',LANG);applyLang()};
-  $('#bHow').onclick=()=>$('#howMask').classList.add('on');
-  $('#bCloseHow').onclick=()=>$('#howMask').classList.remove('on');
-  $('#howMask').onclick=e=>{if(e.target===$('#howMask'))$('#howMask').classList.remove('on')};
+$('#sTime').addEventListener('change',()=>{readForm();save();pub()});
+$('#sTarget').addEventListener('change',()=>{readForm();save();pub()});
+$('#sDiff').addEventListener('change',()=>{readForm();save();renderWords();pub()});
+$('#sSkip').addEventListener('change',()=>{readForm();save();pub()});
+$('#bAddT').addEventListener('click',()=>{readForm();if(S.teams.length>=6)return;S.teams.push({n:t('defTeams')[S.teams.length],p:[]});save();renderTeams();pub()});
+$('#bDraw').addEventListener('click',drawTeams);
+$('#bStart').addEventListener('click',newGame);
 
-  $('#bSpec').onclick=()=>{SPEC=!SPEC;$('#bSpec').classList.toggle('active',SPEC);renderPlayer()};
-  $('#cPub').onclick=()=>copyText($('#uPub').value);
-  $('#cSec').onclick=()=>copyText($('#uSec').value);
-  $('#bPull').onclick=pullPlayers;
+$('#hPickList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-hpick]');
+  if(!b||!G)return;
+  G.ex=b.dataset.hpick;
+  ready();
+});
+$('#bGoTurn').addEventListener('click',startTurn);
+$('#bSkipTurn').addEventListener('click',()=>{G.ex='';G.ti=(G.ti+1)%G.teams.length;ready()});
+$('#bPause').addEventListener('click',pause);
+$('#bResume').addEventListener('click',resume);
+$('#bEndTurn').addEventListener('click',()=>{beep('end');endTurn()});
+$('#bTabu').addEventListener('click',()=>mark('tabu'));
+$('#bSkip').addEventListener('click',()=>mark('skip'));
+$('#bOk').addEventListener('click',()=>mark('ok'));
+$('#bNextTurn').addEventListener('click',confirmTurn);
+$('#bFinishNow').addEventListener('click',()=>{G.teams[G.ti].sc+=G.tp;finish()});
+$('#bAgain').addEventListener('click',newGame);
+$('#bBackSet').addEventListener('click',()=>{G=null;show('#setup');pub()});
 
-  $('#bAdd').onclick=()=>{readForm();if(S.teams.length<6){S.teams.push({n:t('defTeams')[S.teams.length],p:[]});save();renderTeams();pub()}};
-  $('#teamList').addEventListener('click',e=>{
-    const b=e.target.closest('[data-del]');if(!b)return;
-    readForm();if(S.teams.length>2){S.teams.splice(+b.dataset.del,1);save();renderTeams();pub()}
-  });
-  $('#teamList').addEventListener('input',()=>{readForm();save();pub()});
-  $('#bDraw').onclick=drawTeams;
-  $('#bGo').onclick=newGame;
+document.addEventListener('keydown',e=>{
+  if(!$('#play').classList.contains('on')||G.paused)return;
+  if(e.key==='ArrowRight'||e.key==='Enter')mark('ok');
+  else if(e.key==='ArrowDown')mark('skip');
+  else if(e.key==='ArrowLeft')mark('tabu');
+});
 
-  $('#bAddCat').onclick=()=>{
-    const nm=$('#newCatIn').value.trim();if(!nm)return;
-    const id='c_'+rnd(5);
-    ovSet(o=>o.extra.push({id,name:nm}));
-    S.cats.push(id);save();$('#newCatIn').value='';renderSetup();renderWords();
-  };
-  $('#bSaveWords').onclick=()=>{
-    safeSet('xg_words9',JSON.stringify(OV));
-    save();pub();saveVaultCloud();
-    const ok=$('#saveWordsOk');
-    if(ok){ok.style.display='inline';clearTimeout(ok._t);ok._t=setTimeout(()=>ok.style.display='none',2500)}
-    toast('✓ Ajustes salvos!');
-  };
-  $('#wEd').addEventListener('click',e=>{
-    const dc=e.target.closest('[data-delcat]');
-    if(dc){
-      const id=dc.dataset.delcat;
-      ovSet(o=>{o.extra=o.extra.filter(x=>x.id!==id);delete o.add[id];delete o.del[id]});
-      S.cats=S.cats.filter(x=>x!==id);save();renderSetup();renderWords();return;
-    }
-    const rm=e.target.closest('[data-rmw]');
-    if(rm){
-      const id=rm.dataset.rmw,w=rm.dataset.w;
-      ovSet(o=>{
-        const idx=(o.add[id]||[]).findIndex(x=>x.w.toLowerCase()===w.toLowerCase());
-        if(idx>=0)o.add[id].splice(idx,1);
-        else{o.del[id]=o.del[id]||[];if(!o.del[id].includes(w))o.del[id].push(w)}
-      });
-      updCount();renderWords();return;
-    }
-    const ad=e.target.closest('[data-addw]');
-    if(ad){
-      const id=ad.dataset.addw,box=ad.closest('.wcat');
-      const w=box.querySelector('.nw').value.trim();
-      const no=box.querySelector('.nno').value.split(',').map(x=>x.trim()).filter(Boolean);
-      if(!w||!no.length){toast(t('needCw'));return}
-      ovSet(o=>{o.add[id]=o.add[id]||[];o.add[id].push({w,no,lv:1})});
-      updCount();renderWords();
-    }
-  });
-
-  $('#rPickWrap').addEventListener('click',e=>{
-    const b=e.target.closest('[data-host-ex]');
-    if(!b||!G)return;
-    G.ex=b.dataset.hostEx;
-    ready();
-  });
-  $('#bStart').onclick=startTurn;
-  $('#bSkipTurn').onclick=()=>{G.turn++;G.ex='';ready()};
-  $('#bPause').onclick=()=>G.paused?resume():pause();
-  $('#bResume').onclick=resume;
-  $('#bOk').onclick=()=>mark('ok');
-  $('#bTabu').onclick=()=>mark('tabu');
-  $('#bSkip').onclick=()=>mark('skip');
-  $('#bEndTurn').onclick=endTurn;
-
-  $('#rList').addEventListener('click',e=>{
-    const c=e.target.closest('[data-fix]');if(!c)return;
-    const h=G.hist[+c.dataset.fix];
-    const order=['ok','tabu','skip'];
-    h.r=order[(order.indexOf(h.r)+1)%3];
-    G.tp=G.hist.reduce((a,x)=>a+(x.r==='ok'?1:x.r==='tabu'?-1:0),0);
-    $('#mPts').innerHTML=`<span>${esc(t('pts')(G.tp))}</span>`;
-    renderSum();pub();
-  });
-  $('#bNext').onclick=confirmTurn;
-  $('#bEndNow').onclick=finish;
-  $('#bAgain').onclick=newGame;
-  $('#bBack').onclick=()=>{clearInterval(G.tId);G=null;show('#setup');pub()};
-
-  $('#bJoin').onclick=()=>{
-    const nm=$('#jName').value.trim();if(!nm)return;
-    ME={nm,tm:''};
-    safeSet('xg_me_'+ROOM,JSON.stringify(ME));
-    sendPresencePacket();renderPlayer();
-  };
-  $('#bChgMe').onclick=()=>{
-    ME={nm:'',tm:''};
-    safeSet('xg_me_'+ROOM,JSON.stringify(ME));
-    sendPresencePacket();renderPlayer();
-  };
-  $('#rBody').addEventListener('click',e=>{
-    const pickBtn=e.target.closest('[data-pick-ex]');
-    if(pickBtn&&ST&&ST.ph==='ready'){
-      const exName=pickBtn.dataset.pickEx;
-      if(BC)try{BC.postMessage({type:'pickEx',ex:exName,turn:ST.turn})}catch(err){}
-      if(mqttClient&&mqttClient.connected){
-        try{mqttClient.publish(TOPIC_BASE+'/action',JSON.stringify({type:'pickEx',ex:exName,turn:ST.turn,cid:myClientId,ts:Date.now()}),{qos:0,retain:false})}catch(err){}
-      }
-      return;
-    }
-    const btn=e.target.closest('[data-ex-act]');
-    if(!btn||!ST||ST.ph!=='play'||ST.paused)return;
-    const act=btn.dataset.exAct;
-    beep(act);
-    if(BC)try{BC.postMessage({type:'action',act,turn:ST.turn})}catch(err){}
-    if(mqttClient&&mqttClient.connected){
-      try{mqttClient.publish(TOPIC_BASE+'/action',JSON.stringify({type:'action',act,turn:ST.turn,cid:myClientId,ts:Date.now()}),{qos:0,retain:false})}catch(err){}
-    }
-  });
-
+/* Boot host vs remote player */
+let rTick=null;
+function boot(){
+  applyLang();
   if(HOST){
-    applyLang();
-    renderSetup();
-    renderWords();
     show('#setup');
-    setInterval(()=>{if(HOST)pub()},5000);
+    pub();
+    setInterval(()=>{pub();renderWho()},2500);
   }else{
-    $('#bSpec').style.display='inline-flex';
-    $('#bSpec').classList.toggle('active',SPEC);
-    if(ME.nm)$('#jName').value=ME.nm;
-    applyLang();
+    const saved=safeGet('xg_state_'+ROOM);
+    if(saved)try{ST=JSON.parse(saved)}catch(e){}
     renderPlayer();
+    if(ME.nm)pingHost();
+    setInterval(()=>{if(ME.nm)pingHost()},3000);
     rTick=setInterval(()=>{
       if(ST&&ST.ph==='play'&&!ST.paused){
         const el=$('#remTmr');
         if(el){
           const r=Math.max(0,Math.ceil((ST.endAt-Date.now())/1000));
+          const prev=parseInt(el.textContent,10);
           el.textContent=r;el.classList.toggle('low',r<=10);
+          if(!SPEC&&r!==prev&&r>0){
+            if(r<=10)beep('tick');
+            else beep('clock');
+          }
         }
       }
     },300);
-    setInterval(()=>{if(!HOST&&ME.nm)sendPresencePacket()},12000);
   }
-  startRealtime();
-});
+}
+boot();
 </script>
 </body>
 </html>
