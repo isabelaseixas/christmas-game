@@ -346,6 +346,7 @@
     </div>
 
     <div style="text-align:center;margin-top:8px">
+      <div id="setupErr" style="display:none;background:#fff1f1;border:1.5px solid #f4b8b8;color:#9f1c1c;border-radius:12px;padding:11px 16px;max-width:520px;margin:0 auto 12px;font-size:13.5px;font-weight:700"></div>
       <button class="btn btn-primary" id="btnStart" style="padding:15px 34px;font-size:17px" onclick="startGame()">🎅 Start Christmas Game</button>
     </div>
   </section>
@@ -885,7 +886,8 @@ const I18N={
     defaultPlayers:['Ana, Bruno, Carla, Diego','Eduardo, Fernanda, Gabriel, Helena','Igor, Juliana, Lucas, Mariana','Nicolas, Patricia, Rafael, Sofia','Thiago, Vanessa, William, Yasmin','Alice, Caio, Daniela, Felipe'],
     cats:{mpcc:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',general:'General & Everyday',food:'Food & Drinks',xmas:'Christmas & Holidays',office:'Office & Corporate',fun:'Culture, Movies & Fun',act:'Verbs & Actions'},
     promptNewList:'New category name:',
-    confirmReset:'Restore the original word lists?'
+    confirmReset:'Restore the original word lists?',
+    errMinPlayers:'⚠️ At least 2 teams with 2 players in each are required to start the game!'
   },
   pt:{
     pageTitle:'Jogo de Natal · MPCC IPO Indirect',
@@ -994,7 +996,8 @@ const I18N={
     defaultPlayers:['Ana, Bruno, Carla, Diego','Eduardo, Fernanda, Gabriel, Helena','Igor, Juliana, Lucas, Mariana','Nicolas, Patricia, Rafael, Sofia','Thiago, Vanessa, William, Yasmin','Alice, Caio, Daniela, Felipe'],
     cats:{mpcc:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',general:'Geral & Dia a Dia',food:'Comidas & Bebidas',xmas:'Natal & Festas',office:'Escritório & Corporativo',fun:'Cultura, Filmes & Diversão',act:'Verbos & Ações'},
     promptNewList:'Nome da nova categoria:',
-    confirmReset:'Restaurar as listas originais de palavras?'
+    confirmReset:'Restaurar as listas originais de palavras?',
+    errMinPlayers:'⚠️ É necessário ter pelo menos 2 times com 2 pessoas em cada para começar!'
   }
 };
 
@@ -1402,7 +1405,9 @@ function renderTeams(){
   });
   box.querySelectorAll('.tname').forEach(inp=>inp.oninput=e=>{S.teams[+e.target.dataset.ti].n=e.target.value;save();pub()});
   box.querySelectorAll('.tplayers').forEach(inp=>inp.oninput=e=>{
-    S.teams[+e.target.dataset.ti].p=e.target.value.split(',').map(x=>x.trim()).filter(Boolean);save();renderPeers();pub();
+    S.teams[+e.target.dataset.ti].p=e.target.value.split(',').map(x=>x.trim()).filter(Boolean);
+    const errEl=$('#setupErr');if(errEl)errEl.style.display='none';
+    save();renderPeers();pub();
   });
 }
 function setTeamCount(n){
@@ -1452,10 +1457,20 @@ function buildDeck(){
 
 function startGame(){
   readForm();
+  const errEl=$('#setupErr');
+  const validTeams=S.teams.length>=2&&S.teams.every(tm=>tm.p.map(x=>x.trim()).filter(Boolean).length>=2);
+  if(!validTeams){
+    if(errEl){errEl.textContent=t('errMinPlayers');errEl.style.display='block'}
+    const badIdx=S.teams.findIndex(tm=>tm.p.map(x=>x.trim()).filter(Boolean).length<2);
+    const inp=document.querySelectorAll('.tplayers')[badIdx>=0?badIdx:0];
+    if(inp)inp.focus();
+    return;
+  }
+  if(errEl)errEl.style.display='none';
   const teams=S.teams.map((tm,i)=>({
     n:tm.n.trim()||t('teamN')(i+1),
     c:COLORS[i%COLORS.length],
-    p:tm.p.length?[...tm.p]:[t('someone')],
+    p:tm.p.map(x=>x.trim()).filter(Boolean),
     pi:0,sc:0
   }));
   G={teams,ti:0,turn:0,deck:buildDeck(),idx:0,diff:S.diff,sec:S.sec,skip:S.skip,goal:S.goal,rem:S.sec,paused:false,endAt:0,sk:0,tp:0,hist:[],ex:''};
