@@ -319,6 +319,11 @@
         </div>
         <div id="teamsBox"></div>
         <div class="hint" id="hintTeams">Separate player names with a comma so the game automatically rotates who describes the word each round.</div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cfe0ee">
+          <label class="lbl" id="lblHostPlay" for="hostPlayerName">🙋 Your name (if you are also playing)</label>
+          <input type="text" id="hostPlayerName" placeholder="Leave blank if only hosting (e.g. Patrícia)" oninput="S.hostName=this.value.trim();save()">
+          <div class="hint" id="hintHostPlay">Hides the secret card on your screen when it is your own team's turn and a teammate is explaining!</div>
+        </div>
       </div>
 
       <div class="panel">
@@ -413,6 +418,12 @@
           <div class="card-no">
             <div class="no-lbl" id="lblForbidden">Forbidden words</div>
             <ul id="cardNo"></ul>
+          </div>
+          <div class="veil" id="hostHideVeil">
+            <div style="font-size:34px">🙈</div>
+            <strong style="font-size:18px" id="lblHostHidden">Your team is guessing!</strong>
+            <span style="color:#dbeafe;font-size:13.5px;max-width:300px" id="lblHostHiddenSub">Card hidden on your screen so you can guess with your team.</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnHostPeek" onclick="hostPeekCard()" style="margin-top:6px">👁️ Reveal card (emergency)</button>
           </div>
           <div class="veil" id="pauseVeil">
             <div style="font-size:38px">⏸️</div>
@@ -931,6 +942,12 @@ const I18N={
     teamN:(i)=>`Team ${i}`,
     playersPh:'Players separated by commas (e.g. Ana, Bruno, Carla)',
     hintTeams:'Separate player names with a comma so the game automatically rotates who describes the word each round.',
+    lblHostPlay:'🙋 Your name (if you are also playing)',
+    hostPlayPh:'Leave blank if only hosting (e.g. Patrícia)',
+    hintHostPlay:"Hides the secret card on your screen when it is your own team's turn and a teammate is explaining!",
+    hostHidden:'Your team is guessing!',
+    hostHiddenSub:'Card hidden on your screen so you can guess with your team.',
+    hostPeek:'👁️ Reveal card (emergency)',
     hRules:'⚙️ 4. Match rules',
     lblDiff:'Difficulty (forbidden words per card)',
     diffOpts:[['easy','Easy · 2 forbidden words'],['med','Medium · 3 forbidden words'],['hard','Hard · 5 forbidden words (All)']],
@@ -1055,6 +1072,12 @@ const I18N={
     teamN:(i)=>`Time ${i}`,
     playersPh:'Jogadores separados por vírgula (ex.: Ana, Bruno, Carla)',
     hintTeams:'Separe os nomes por vírgula para o jogo alternar automaticamente quem explica a palavra em cada rodada.',
+    lblHostPlay:'🙋 Seu nome (se você também for jogar)',
+    hostPlayPh:'Deixe em branco se for apenas organizar (ex.: Patrícia)',
+    hintHostPlay:'Oculta a carta secreta na sua tela quando for a vez do seu próprio time e outra pessoa estiver explicando!',
+    hostHidden:'Seu time está tentando adivinhar!',
+    hostHiddenSub:'Carta oculta na sua tela para você adivinhar junto com o seu time sem spoiler.',
+    hostPeek:'👁️ Revelar carta (emergência)',
     hRules:'⚙️ 4. Regras da partida',
     lblDiff:'Dificuldade (palavras proibidas por carta)',
     diffOpts:[['easy','Fácil · 2 palavras proibidas'],['med','Médio · 3 palavras proibidas'],['hard','Difícil · 5 palavras proibidas (Todas)']],
@@ -1169,6 +1192,12 @@ function setLang(l){
   $('#lblNumTeams').textContent=t('numTeams');
   $('#btnShuffle').textContent=t('shuffle');
   $('#hintTeams').textContent=t('hintTeams');
+  $('#lblHostPlay').textContent=t('lblHostPlay');
+  $('#hostPlayerName').placeholder=t('hostPlayPh');
+  $('#hintHostPlay').textContent=t('hintHostPlay');
+  $('#lblHostHidden').textContent=t('hostHidden');
+  $('#lblHostHiddenSub').textContent=t('hostHiddenSub');
+  $('#btnHostPeek').textContent=t('hostPeek');
   $('#hRules').textContent=t('hRules');
   $('#lblDiff').textContent=t('lblDiff');
   $('#lblSec').textContent=t('lblSec');
@@ -1272,7 +1301,7 @@ let S={
     {n:'Blue Team',p:[]},
     {n:'Green Team',p:[]}
   ],
-  diff:'med',sec:60,skip:2,goal:15
+  diff:'med',sec:60,skip:2,goal:15,hostName:''
 };
 try{
   const saved=JSON.parse(localStorage.getItem(KEY_STATE)||'null');
@@ -1486,7 +1515,6 @@ document.addEventListener('visibilitychange',()=>{
     reqWakeLock();
   }
 });
-// Only switch broker if primary broker fails to connect at all within 9s
 setTimeout(()=>{if(!socketReady)initNet(true)},9000);
 
 function getPeers(){
@@ -1637,6 +1665,7 @@ function setTeamCount(n){
 
 function renderTeams(){
   $('#teamCount').value=S.teams.length;
+  if($('#hostPlayerName'))$('#hostPlayerName').value=S.hostName||'';
   const box=$('#teamsBox');box.innerHTML='';
   S.teams.forEach((tm,i)=>{
     const div=document.createElement('div');
@@ -1673,7 +1702,26 @@ function drawTeams(){
 }
 
 /* ===== GAMEPLAY STATE ===== */
-let G=null,tickId=null;
+let G=null,tickId=null,hostPeeked=false;
+
+function shouldHideForHost(){
+  if(!HOST||!G||hostPeeked)return false;
+  const hn=normNm(S.hostName);
+  if(!hn)return false;
+  const cur=G.teams[G.ti];
+  const onMyTeam=cur&&cur.p&&cur.p.some(p=>normNm(p)===hn);
+  const amEx=normNm(G.ex)===hn;
+  return Boolean(onMyTeam&&!amEx);
+}
+function hostPeekCard(){
+  hostPeeked=true;
+  updateHostVeil();
+}
+function updateHostVeil(){
+  const hv=$('#hostHideVeil');
+  if(!hv)return;
+  hv.classList.toggle('on',shouldHideForHost());
+}
 
 function startGame(){
   const errBox=$('#setupErr');
@@ -1696,6 +1744,7 @@ function startGame(){
   S.sec=+$('#turnSec').value;
   S.skip=+$('#maxSkips').value;
   S.goal=+$('#winPts').value;
+  if($('#hostPlayerName'))S.hostName=$('#hostPlayerName').value.trim();
   save();
 
   const cats=getCats().filter(c=>S.activeCats.includes(c.id));
@@ -1736,6 +1785,7 @@ function renderSb(el,teams,activeIdx){
 
 function prepareTurn(keepPlayer){
   clearInterval(tickId);
+  hostPeeked=false;
   const cur=G.teams[G.ti];
   if(!keepPlayer){
     G.ex=cur.p.length?cur.p[cur.pi%cur.p.length]:t('someone');
@@ -1759,7 +1809,7 @@ function nextPerson(){
 }
 
 function beginTurn(){
-  G.rem=G.sec;G.sk=0;G.tp=0;G.hist=[];G.paused=false;
+  G.rem=G.sec;G.sk=0;G.tp=0;G.hist=[];G.paused=false;hostPeeked=false;
   G.endAt=Date.now()+G.sec*1000;
   $('#pauseVeil').classList.remove('on');
   $('#pauseBtn').textContent=t('pause');
@@ -1792,6 +1842,7 @@ function showCard(){
   $('#cardCat').textContent=t('cats')[c.cat]||(catObj&&catObj.name)||c.cat;
   $('#cardWord').textContent=ct.w;
   $('#cardNo').innerHTML=ct.no.map(w=>`<li>${esc(w)}</li>`).join('');
+  updateHostVeil();
 }
 
 function mark(type){
