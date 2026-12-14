@@ -1459,6 +1459,67 @@ setInterval(()=>{
     renderRemote();
   }
 },3000);
+
+/* Snowflakes & four-sided twinkling lights */
+(function initDecor(){
+  const snow=$('#snow');
+  const flakes=['❄','❅','❆','•'];
+  for(let i=0;i<24;i++){
+    const s=document.createElement('span');
+    s.textContent=flakes[i%flakes.length];
+    s.style.left=(Math.random()*100)+'%';
+    s.style.fontSize=(10+Math.random()*14)+'px';
+    s.style.animationDuration=(8+Math.random()*11)+'s';
+    s.style.animationDelay=(-Math.random()*12)+'s';
+    snow.appendChild(s);
+  }
+  const addBulbs=(id,n)=>{
+    const el=$(id);if(!el)return;
+    for(let i=0;i<n;i++){const b=document.createElement('span');b.className='bulb';el.appendChild(b)}
+  };
+  addBulbs('#lightsTop',28);addBulbs('#lightsBot',28);
+  addBulbs('#lightsLeft',16);addBulbs('#lightsRight',16);
+})();
+
+/* Gentle Web Audio sound effects */
+let actx=null;
+function unlockAudio(){
+  try{
+    if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+  }catch(e){}
+}
+document.addEventListener('pointerdown',unlockAudio,{passive:true});
+function tone(freq,dur,type,vol){
+  try{
+    unlockAudio();
+    if(!actx)return;
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type||'sine';o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.04,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);
+    o.connect(g);g.connect(actx.destination);
+    o.start();o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+function beep(k){
+  if(k==='clock')tone(620,0.045,'sine',0.02);
+  else if(k==='tick')tone(880,0.08,'sine',0.045);
+  else if(k==='ok'){tone(523,0.1,'triangle',0.07);setTimeout(()=>tone(659,0.14,'triangle',0.07),85)}
+  else if(k==='tabu'){tone(220,0.18,'sawtooth',0.055);setTimeout(()=>tone(175,0.22,'sawtooth',0.055),110)}
+  else if(k==='skip')tone(420,0.09,'sine',0.04);
+  else if(k==='end'){tone(440,0.18,'triangle',0.07);setTimeout(()=>tone(330,0.3,'triangle',0.07),160)}
+  else if(k==='win'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.22,'triangle',0.075),i*110))}
+}
+
+/* Setup UI */
+function renderCats(){
+  const box=$('#catList');box.innerHTML='';
+  getCats().forEach(c=>{
+    const on=S.activeCats.includes(c.id);
+    const label=t('cats')[c.id]||c.name;
+    const d=document.createElement('label');
+    d.className='cat'+(on?' active':'');
     d.innerHTML=`<input type="checkbox" ${on?'checked':''}><strong>${esc(label)}</strong><span class="cnt">${c.words.length}</span>`;
     d.querySelector('input').onchange=e=>{
       if(e.target.checked){if(!S.activeCats.includes(c.id))S.activeCats.push(c.id)}
