@@ -140,7 +140,7 @@
   .card-no li{background:#fff4f4;border:1.5px solid #f4c8c8;color:#7f1d1d;font-weight:800;font-size:17px;text-align:center;padding:9px 12px;border-radius:11px;position:relative}
   .card-no li::before{content:"🚫 ";font-size:13px}
 
-  .veil{position:absolute;inset:0;background:rgba(13,67,107,.95);color:#ffffff;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:20px;text-align:center}
+  .veil{position:absolute;inset:0;background:rgba(13,67,107,.96);color:#ffffff;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:20px;text-align:center;z-index:2}
   .veil.on{display:flex}
 
   /* Action buttons */
@@ -319,10 +319,10 @@
         </div>
         <div id="teamsBox"></div>
         <div class="hint" id="hintTeams">Separate player names with a comma so the game automatically rotates who describes the word each round.</div>
-        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cfe0ee">
-          <label class="lbl" id="lblHostPlay" for="hostPlayerName">🙋 Your name (if you are also playing)</label>
-          <input type="text" id="hostPlayerName" placeholder="Leave blank if only hosting (e.g. Patrícia)" oninput="S.hostName=this.value.trim();save()">
-          <div class="hint" id="hintHostPlay">Hides the secret card on your screen when it is your own team's turn and a teammate is explaining!</div>
+        <div style="margin-top:12px;background:#f0f8ff;border:1.5px solid #bde0f5;border-radius:12px;padding:10px 12px">
+          <label class="lbl" id="lblHostPlay" style="margin:0 0 5px">🙋 Your name (optional — if you are also playing)</label>
+          <input type="text" id="hostNameInp" placeholder="Leave blank if you are only hosting">
+          <div class="hint" id="hintHostPlay">Hides the secret card on your screen when your own team is guessing so you get zero spoilers!</div>
         </div>
       </div>
 
@@ -420,10 +420,9 @@
             <ul id="cardNo"></ul>
           </div>
           <div class="veil" id="hostHideVeil">
-            <div style="font-size:34px">🙈</div>
-            <strong style="font-size:18px" id="lblHostHidden">Your team is guessing!</strong>
-            <span style="color:#dbeafe;font-size:13.5px;max-width:300px" id="lblHostHiddenSub">Card hidden on your screen so you can guess with your team.</span>
-            <button type="button" class="btn btn-ghost btn-sm" id="btnHostPeek" onclick="hostPeekCard()" style="margin-top:6px">👁️ Reveal card (emergency)</button>
+            <div style="font-size:38px">🙈</div>
+            <strong style="font-size:20px" id="lblHostHide">Your team is guessing!</strong>
+            <span style="color:#dbeafe;font-size:14px" id="lblHostHideSub">Card hidden on your screen so you can guess without spoilers</span>
           </div>
           <div class="veil" id="pauseVeil">
             <div style="font-size:38px">⏸️</div>
@@ -567,111 +566,216 @@ const DEFAULT_CATS=[
     {w:'Aline Moro',no:['Manager','Boss','Commodity','ELME/Wiring/Gas','Strategic Component'],lv:1},
     {w:'Eloisa Bascheroto',no:['Manager','Boss','Commodity','Electronics','Strategic Component'],lv:1}
   ]},
-  {id:'general',name:'General & Everyday',namePt:'Geral & Dia a Dia',def:true,words:[
-    {w:'Beach',pt:'Praia',no:['Sand','Sea','Sun','Waves','Summer'],noPt:['Areia','Mar','Sol','Ondas','Verão'],lv:1},
-    {w:'Ocean',pt:'Mar / Oceano',no:['Water','Blue','Fish','Salt','Swim'],noPt:['Água','Azul','Peixe','Sal','Nadar'],lv:1},
-    {w:'Airplane',pt:'Avião',no:['Fly','Airport','Wings','Sky','Pilot'],noPt:['Voar','Aeroporto','Asas','Céu','Piloto'],lv:1},
-    {w:'Passport',pt:'Passaporte',no:['Travel','Country','Document','Stamp','Border'],noPt:['Viagem','País','Documento','Carimbo','Fronteira'],lv:1},
-    {w:'Suitcase',pt:'Mala de Viagem',no:['Clothes','Pack','Wheels','Trip','Luggage'],noPt:['Roupas','Arrumar','Rodinhas','Viagem','Bagagem'],lv:1},
-    {w:'Hotel',pt:'Hotel',no:['Room','Bed','Reception','Key','Vacation'],noPt:['Quarto','Cama','Recepção','Chave','Férias'],lv:1},
-    {w:'Sunglasses',pt:'Óculos de Sol',no:['Eyes','Sun','Dark','Summer','Face'],noPt:['Olhos','Sol','Escuro','Verão','Rosto'],lv:1},
-    {w:'Sunscreen',pt:'Protetor Solar',no:['Sun','Beach','Skin','Burn','Summer'],noPt:['Sol','Praia','Pele','Queimar','Verão'],lv:1},
-    {w:'Sandcastle',pt:'Castelo de Areia',no:['Beach','Bucket','Shovel','Ocean','Build'],noPt:['Praia','Balde','Pá','Mar','Construir'],lv:1},
-    {w:'Surfboard',pt:'Prancha de Surfe',no:['Waves','Ocean','Stand','Balance','Beach'],noPt:['Ondas','Mar','Em Pé','Equilíbrio','Praia'],lv:1},
+  {id:'objects',name:'Objects & Appliances',namePt:'Objetos & Eletrodomésticos',def:true,words:[
+    {w:'Refrigerator',pt:'Geladeira',no:['Cold','Food','Kitchen','Ice','Door'],noPt:['Frio','Comida','Cozinha','Gelo','Porta'],lv:1},
+    {w:'Washing Machine',pt:'Máquina de Lavar',no:['Clothes','Water','Soap','Clean','Spin'],noPt:['Roupas','Água','Sabão','Limpar','Centrifugar'],lv:1},
+    {w:'Microwave',pt:'Micro-ondas',no:['Heat','Fast','Food','Kitchen','Seconds'],noPt:['Esquentar','Rápido','Comida','Cozinha','Segundos'],lv:1},
+    {w:'Stove',pt:'Fogão',no:['Cook','Fire','Burners','Pan','Kitchen'],noPt:['Cozinhar','Fogo','Bocas','Panela','Cozinha'],lv:1},
+    {w:'Oven',pt:'Forno',no:['Bake','Hot','Cake','Roast','Kitchen'],noPt:['Assar','Quente','Bolo','Carne','Cozinha'],lv:1},
+    {w:'Dishwasher',pt:'Lava-louças',no:['Plates','Clean','Water','Kitchen','Soap'],noPt:['Pratos','Limpar','Água','Cozinha','Sabão'],lv:1},
+    {w:'Clothes Dryer',pt:'Secadora de Roupas',no:['Wet','Heat','Clothes','Laundry','Spin'],noPt:['Molhado','Calor','Roupas','Lavanderia','Girar'],lv:1},
+    {w:'Air Conditioner',pt:'Ar-Condicionado',no:['Cold','Hot','Summer','Room','Remote'],noPt:['Frio','Quente','Verão','Quarto','Controle'],lv:1},
+    {w:'Vacuum Cleaner',pt:'Aspirador de Pó',no:['Dust','Floor','Clean','Noise','Carpet'],noPt:['Poeira','Chão','Limpar','Barulho','Tapete'],lv:1},
+    {w:'Robot Vacuum',pt:'Robô Aspirador',no:['Round','Floor','Clean','Automatic','Dust'],noPt:['Redondo','Chão','Limpar','Automático','Poeira'],lv:1},
+    {w:'Air Fryer',pt:'Air Fryer',no:['Fry','Oil','Crispy','Hot','Basket'],noPt:['Fritar','Óleo','Crocante','Quente','Cesto'],lv:1},
+    {w:'Blender',pt:'Liquidificador',no:['Juice','Mix','Blades','Fruit','Smoothie'],noPt:['Suco','Misturar','Lâminas','Fruta','Vitamina'],lv:1},
+    {w:'Toaster',pt:'Torradeira',no:['Bread','Breakfast','Hot','Slice','Pop'],noPt:['Pão','Café da Manhã','Quente','Fatia','Pular'],lv:1},
+    {w:'Coffee Maker',pt:'Cafeteira',no:['Coffee','Morning','Filter','Hot','Cup'],noPt:['Café','Manhã','Filtro','Quente','Xícara'],lv:1},
+    {w:'Electric Kettle',pt:'Chaleira Elétrica',no:['Water','Boil','Tea','Hot','Plug'],noPt:['Água','Ferver','Chá','Quente','Tomada'],lv:1},
+    {w:'Mixer',pt:'Batedeira',no:['Cake','Beat','Dough','Cream','Kitchen'],noPt:['Bolo','Bater','Massa','Creme','Cozinha'],lv:1},
+    {w:'Freezer',pt:'Freezer',no:['Ice','Frozen','Cold','Meat','Below Zero'],noPt:['Gelo','Congelado','Frio','Carne','Zero Grau'],lv:1},
+    {w:'Fan',pt:'Ventilador',no:['Wind','Hot','Blades','Summer','Air'],noPt:['Vento','Calor','Hélices','Verão','Ar'],lv:1},
+    {w:'Iron',pt:'Ferro de Passar',no:['Clothes','Wrinkles','Hot','Steam','Board'],noPt:['Roupas','Amassado','Quente','Vapor','Tábua'],lv:1},
+    {w:'Hairdryer',pt:'Secador de Cabelo',no:['Hair','Wet','Hot','Wind','Bathroom'],noPt:['Cabelo','Molhado','Quente','Vento','Banheiro'],lv:1},
+    {w:'Water Purifier',pt:'Purificador de Água',no:['Drink','Filter','Clean','Cold','Glass'],noPt:['Beber','Filtro','Limpa','Gelada','Copo'],lv:1},
+    {w:'Wine Cooler',pt:'Adega Climatizada',no:['Wine','Bottles','Cold','Glass','Drink'],noPt:['Vinho','Garrafas','Gelado','Vidro','Beber'],lv:1},
+    {w:'Range Hood',pt:'Coifa / Exaustor',no:['Smoke','Stove','Kitchen','Smell','Cook'],noPt:['Fumaça','Fogão','Cozinha','Cheiro','Cozinhar'],lv:1},
+    {w:'Frying Pan',pt:'Frigideira',no:['Eggs','Cook','Stove','Oil','Handle'],noPt:['Ovos','Cozinhar','Fogão','Óleo','Cabo'],lv:1},
+    {w:'Pressure Cooker',pt:'Panela de Pressão',no:['Beans','Fast','Steam','Lid','Cook'],noPt:['Feijão','Rápido','Vapor','Tampa','Cozinhar'],lv:1},
+    {w:'Cutting Board',pt:'Tábua de Corte',no:['Knife','Chop','Wood','Vegetables','Kitchen'],noPt:['Faca','Cortar','Madeira','Legumes','Cozinha'],lv:1},
+    {w:'Apron',pt:'Avental',no:['Cook','Kitchen','Clothes','Chef','Tie'],noPt:['Cozinhar','Cozinha','Roupa','Chef','Amarrar'],lv:1},
+    {w:'Thermos',pt:'Garrafa Térmica',no:['Hot','Coffee','Keep','Bottle','Cold'],noPt:['Quente','Café','Manter','Garrafa','Frio'],lv:1},
+    {w:'Lunchbox',pt:'Marmita / Lancheira',no:['Food','Work','School','Bag','Eat'],noPt:['Comida','Trabalho','Escola','Bolsa','Comer'],lv:1},
+    {w:'Sink',pt:'Pia',no:['Water','Wash','Dishes','Faucet','Kitchen'],noPt:['Água','Lavar','Louça','Torneira','Cozinha'],lv:1},
+    {w:'Toothbrush',pt:'Escova de Dentes',no:['Teeth','Paste','Morning','Clean','Mouth'],noPt:['Dentes','Pasta','Manhã','Limpar','Boca'],lv:1},
     {w:'Umbrella',pt:'Guarda-Chuva',no:['Rain','Wet','Open','Water','Sky'],noPt:['Chuva','Molhado','Abrir','Água','Céu'],lv:1},
-    {w:'Rainbow',pt:'Arco-Íris',no:['Colors','Rain','Sun','Sky','Seven'],noPt:['Cores','Chuva','Sol','Céu','Sete'],lv:1},
-    {w:'Lightning',pt:'Relâmpago',no:['Thunder','Storm','Flash','Sky','Electricity'],noPt:['Trovão','Tempestade','Clarão','Céu','Eletricidade'],lv:1},
-    {w:'Volcano',pt:'Vulcão',no:['Lava','Mountain','Erupt','Hot','Ash'],noPt:['Lava','Montanha','Erupção','Quente','Cinzas'],lv:1},
-    {w:'Waterfall',pt:'Cachoeira',no:['Water','River','Fall','Rocks','Nature'],noPt:['Água','Rio','Cair','Pedras','Natureza'],lv:1},
-    {w:'Desert',pt:'Deserto',no:['Sand','Dry','Hot','Camel','Cactus'],noPt:['Areia','Seco','Quente','Camelo','Cacto'],lv:1},
-    {w:'Island',pt:'Ilha',no:['Water','Surrounded','Beach','Boat','Palm'],noPt:['Água','Cercada','Praia','Barco','Palmeira'],lv:1},
-    {w:'Map',pt:'Mapa',no:['Directions','Streets','City','GPS','Paper'],noPt:['Direções','Ruas','Cidade','GPS','Papel'],lv:1},
+    {w:'Sunglasses',pt:'Óculos de Sol',no:['Eyes','Sun','Dark','Summer','Face'],noPt:['Olhos','Sol','Escuro','Verão','Rosto'],lv:1},
+    {w:'Glasses',pt:'Óculos de Grau',no:['Eyes','See','Read','Face','Frame'],noPt:['Olhos','Enxergar','Ler','Rosto','Armação'],lv:1},
     {w:'Backpack',pt:'Mochila',no:['Shoulders','School','Bag','Carry','Books'],noPt:['Ombros','Escola','Bolsa','Carregar','Livros'],lv:1},
-    {w:'Bicycle',pt:'Bicicleta',no:['Wheels','Pedal','Ride','Helmet','Chain'],noPt:['Rodas','Pedalar','Andar','Capacete','Corrente'],lv:1},
-    {w:'Traffic Jam',pt:'Engarrafamento',no:['Cars','Road','Slow','Horn','Rush'],noPt:['Carros','Estrada','Lento','Buzina','Trânsito'],lv:1},
-    {w:'Subway',pt:'Metrô',no:['Train','Underground','Station','Ticket','Track'],noPt:['Trem','Subterrâneo','Estação','Bilhete','Trilho'],lv:1},
-    {w:'Bridge',pt:'Ponte',no:['River','Cross','Road','Water','Connect'],noPt:['Rio','Atravessar','Estrada','Água','Conectar'],lv:1},
-    {w:'Castle',pt:'Castelo',no:['King','Queen','Princess','Tower','Stone'],noPt:['Rei','Rainha','Princesa','Torre','Pedra'],lv:1},
-    {w:'Telescope',pt:'Telescópio',no:['Stars','Moon','Space','Look','Night'],noPt:['Estrelas','Lua','Espaço','Olhar','Noite'],lv:1},
-    {w:'Astronaut',pt:'Astronauta',no:['Space','Moon','Rocket','Suit','NASA'],noPt:['Espaço','Lua','Foguete','Traje','NASA'],lv:1},
-    {w:'Dinosaur',pt:'Dinossauro',no:['Extinct','Jurassic','Fossil','T-Rex','Prehistoric'],noPt:['Extinto','Jurássico','Fóssil','T-Rex','Pré-histórico'],lv:1},
-    {w:'Giraffe',pt:'Girafa',no:['Neck','Tall','Spots','Africa','Zoo'],noPt:['Pescoço','Alta','Manchas','África','Zoológico'],lv:1},
-    {w:'Penguin',pt:'Pinguim',no:['Bird','Ice','Antarctica','Black','Swim'],noPt:['Pássaro','Gelo','Antártida','Preto','Nadar'],lv:1},
-    {w:'Dolphin',pt:'Golfinho',no:['Ocean','Smart','Swim','Jump','Whale'],noPt:['Mar','Inteligente','Nadar','Pular','Baleia'],lv:1},
-    {w:'Butterfly',pt:'Borboleta',no:['Wings','Caterpillar','Fly','Colorful','Flower'],noPt:['Asas','Lagarta','Voar','Colorida','Flor'],lv:1},
-    {w:'Honeybee',pt:'Abelha',no:['Honey','Yellow','Flower','Sting','Wings'],noPt:['Mel','Amarela','Flor','Picada','Asas'],lv:1},
-    {w:'Mirror',pt:'Espelho',no:['Reflection','Glass','Look','Face','Image'],noPt:['Reflexo','Vidro','Olhar','Rosto','Imagem'],lv:1},
-    {w:'Pillow',pt:'Travesseiro',no:['Bed','Sleep','Head','Soft','Dream'],noPt:['Cama','Dormir','Cabeça','Macio','Sonho'],lv:1},
-    {w:'Alarm Clock',pt:'Despertador',no:['Morning','Wake Up','Ring','Time','Bed'],noPt:['Manhã','Acordar','Tocar','Hora','Cama'],lv:1},
-    {w:'Flashlight',pt:'Lanterna',no:['Dark','Battery','Light','Beam','Night'],noPt:['Escuro','Pilha','Luz','Feixe','Noite'],lv:1},
-    {w:'Scissors',pt:'Tesoura',no:['Cut','Paper','Sharp','Blades','Hair'],noPt:['Cortar','Papel','Afiada','Lâminas','Cabelo'],lv:1},
-    {w:'Keychain',pt:'Chaveiro',no:['Keys','Door','Lock','Pocket','Ring'],noPt:['Chaves','Porta','Fechadura','Bolso','Argola'],lv:1},
+    {w:'Suitcase',pt:'Mala de Viagem',no:['Clothes','Pack','Wheels','Trip','Luggage'],noPt:['Roupas','Arrumar','Rodinhas','Viagem','Bagagem'],lv:1},
+    {w:'Passport',pt:'Passaporte',no:['Travel','Country','Document','Stamp','Border'],noPt:['Viagem','País','Documento','Carimbo','Fronteira'],lv:1},
     {w:'Wallet',pt:'Carteira',no:['Money','Cards','Pocket','Leather','Cash'],noPt:['Dinheiro','Cartões','Bolso','Couro','Notas'],lv:1},
-    {w:'Calendar',pt:'Calendário',no:['Days','Months','Year','Date','Week'],noPt:['Dias','Meses','Ano','Data','Semana'],lv:1},
-    {w:'Postcard',pt:'Cartão-Postal',no:['Vacation','Photo','Mail','Stamp','Send'],noPt:['Férias','Foto','Correio','Selo','Enviar'],lv:1},
-    {w:'Hammock',pt:'Rede de Descanso',no:['Swing','Trees','Sleep','Relax','Beach'],noPt:['Balançar','Árvores','Dormir','Relaxar','Praia'],lv:1},
-    {w:'Campfire',pt:'Fogueira',no:['Fire','Wood','Tent','Marshmallow','Night'],noPt:['Fogo','Madeira','Barraca','Marshmallow','Noite'],lv:1},
-    {w:'Ferris Wheel',pt:'Roda-Gigante',no:['Park','Round','High','Ride','Carnival'],noPt:['Parque','Redonda','Alta','Brinquedo','Diversão'],lv:1},
-    {w:'Roller Coaster',pt:'Montanha-Russa',no:['Park','Fast','Track','Scream','Loop'],noPt:['Parque','Rápida','Trilho','Gritar','Loop'],lv:1},
-    {w:'Hot Air Balloon',pt:'Balão de Ar Quente',no:['Sky','Fly','Basket','Fire','Float'],noPt:['Céu','Voar','Cesto','Fogo','Flutuar'],lv:1},
-    {w:'Submarine',pt:'Submarino',no:['Underwater','Ocean','Yellow','Periscope','Navy'],noPt:['Debaixo da Água','Mar','Amarelo','Periscópio','Marinha'],lv:1},
-    {w:'Igloo',pt:'Iglu',no:['Ice','Snow','House','Cold','Eskimo'],noPt:['Gelo','Neve','Casa','Frio','Esquimó'],lv:1},
-    {w:'Treehouse',pt:'Casa na Árvore',no:['Wood','Climb','Ladder','Kids','Branches'],noPt:['Madeira','Subir','Escada','Crianças','Galhos'],lv:1},
-    {w:'Bookstore',pt:'Livraria',no:['Books','Read','Pages','Shelf','Buy'],noPt:['Livros','Ler','Páginas','Prateleira','Comprar'],lv:1},
-    {w:'Library',pt:'Biblioteca',no:['Books','Quiet','Borrow','Read','Study'],noPt:['Livros','Silêncio','Emprestar','Ler','Estudar'],lv:1},
-    {w:'Museum',pt:'Museu',no:['Art','Paintings','History','Gallery','Statue'],noPt:['Arte','Quadros','História','Galeria','Estátua'],lv:1},
-    {w:'Stadium',pt:'Estádio',no:['Soccer','Crowd','Field','Goal','Match'],noPt:['Futebol','Torcida','Campo','Gol','Partida'],lv:1},
-    {w:'Gym',pt:'Academia',no:['Workout','Weights','Muscle','Exercise','Treadmill'],noPt:['Treinar','Pesos','Músculo','Exercício','Esteira'],lv:1},
-    {w:'Bakery',pt:'Padaria',no:['Bread','Cake','Morning','Bake','Flour'],noPt:['Pão','Bolo','Manhã','Assar','Farinha'],lv:1},
-    {w:'Pharmacy',pt:'Farmácia',no:['Medicine','Doctor','Pills','Sick','Prescription'],noPt:['Remédio','Médico','Comprimidos','Doente','Receita'],lv:1},
-    {w:'Barber Shop',pt:'Barbearia',no:['Haircut','Beard','Razor','Chair','Scissors'],noPt:['Corte','Barba','Navalha','Cadeira','Tesoura'],lv:1},
-    {w:'Wedding',pt:'Casamento',no:['Bride','Groom','Ring','Dress','Church'],noPt:['Noiva','Noivo','Aliança','Vestido','Igreja'],lv:1},
-    {w:'Birthday',pt:'Aniversário',no:['Cake','Candles','Age','Wish','Party'],noPt:['Bolo','Velas','Idade','Pedido','Festa'],lv:1},
-    {w:'Carnival',pt:'Carnaval',no:['Samba','Parade','Costume','Brazil','Street'],noPt:['Samba','Desfile','Fantasia','Brasil','Rua'],lv:1},
-    {w:'Souvenir',pt:'Lembrancinha',no:['Trip','Gift','Magnet','Tourist','Memory'],noPt:['Viagem','Presente','Imã','Turista','Memória'],lv:1},
-    {w:'Alarm',pt:'Alarme',no:['Sound','Wake Up','Loud','Clock','Morning'],noPt:['Som','Acordar','Alto','Relógio','Manhã'],lv:1},
-    {w:'Camera',pt:'Câmera Fotográfica',no:['Photo','Picture','Lens','Flash','Smile'],noPt:['Foto','Imagem','Lente','Flash','Sorriso'],lv:1},
-    {w:'Headphones',pt:'Fones de Ouvido',no:['Music','Ears','Listen','Sound','Audio'],noPt:['Música','Ouvidos','Ouvir','Som','Áudio'],lv:1},
-    {w:'Guitar',pt:'Violão / Guitarra',no:['Music','Strings','Play','Band','Rock'],noPt:['Música','Cordas','Tocar','Banda','Rock'],lv:1},
-    {w:'Piano',pt:'Piano',no:['Keys','Music','Black','White','Play'],noPt:['Teclas','Música','Preto','Branco','Tocar'],lv:1},
-    {w:'Swimming Pool',pt:'Piscina',no:['Water','Swim','Blue','Summer','Jump'],noPt:['Água','Nadar','Azul','Verão','Pular'],lv:1},
-    {w:'Mountain',pt:'Montanha',no:['High','Climb','Top','Snow','Hill'],noPt:['Alta','Escalar','Topo','Neve','Morro'],lv:1},
-    {w:'Forest',pt:'Floresta',no:['Trees','Green','Woods','Animals','Nature'],noPt:['Árvores','Verde','Mata','Animais','Natureza'],lv:1},
-    {w:'River',pt:'Rio',no:['Water','Fish','Bridge','Flow','Boat'],noPt:['Água','Peixe','Ponte','Correnteza','Barco'],lv:1},
-    {w:'Star',pt:'Estrela',no:['Night','Sky','Shine','Moon','Space'],noPt:['Noite','Céu','Brilhar','Lua','Espaço'],lv:1},
-    {w:'Moon',pt:'Lua',no:['Night','Sky','Full','Space','Earth'],noPt:['Noite','Céu','Cheia','Espaço','Terra'],lv:1},
-    {w:'Cloud',pt:'Nuvem',no:['Sky','White','Rain','Fluffy','Sun'],noPt:['Céu','Branca','Chuva','Fofa','Sol'],lv:1},
-    {w:'Train',pt:'Trem',no:['Track','Station','Ticket','Rail','Passengers'],noPt:['Trilho','Estação','Bilhete','Ferrovia','Passageiros'],lv:1},
-    {w:'Taxi',pt:'Táxi',no:['Car','Yellow','Driver','Ride','City'],noPt:['Carro','Amarelo','Motorista','Corrida','Cidade'],lv:1},
-    {w:'Helicopter',pt:'Helicóptero',no:['Fly','Sky','Blades','Air','Pilot'],noPt:['Voar','Céu','Hélices','Ar','Piloto'],lv:1},
-    {w:'Boat',pt:'Barco',no:['Water','Ocean','Sail','Lake','Captain'],noPt:['Água','Mar','Navegar','Lago','Capitão'],lv:1},
-    {w:'Dog',pt:'Cachorro',no:['Bark','Pet','Puppy','Walk','Tail'],noPt:['Latir','Animal','Filhote','Passear','Rabo'],lv:1},
-    {w:'Cat',pt:'Gato',no:['Meow','Pet','Milk','Mouse','Purr'],noPt:['Miar','Animal','Leite','Rato','Ronronar'],lv:1},
-    {w:'Elephant',pt:'Elefante',no:['Trunk','Big','Gray','Africa','Ears'],noPt:['Tromba','Grande','Cinza','África','Orelhas'],lv:1},
-    {w:'Lion',pt:'Leão',no:['King','Jungle','Roar','Mane','Africa'],noPt:['Rei','Selva','Rugir','Juba','África'],lv:1},
-    {w:'Monkey',pt:'Macaco',no:['Banana','Tree','Climb','Jungle','Tail'],noPt:['Banana','Árvore','Subir','Selva','Rabo'],lv:1},
-    {w:'Shark',pt:'Tubarão',no:['Ocean','Teeth','Fin','Swim','Dangerous'],noPt:['Mar','Dentes','Barbatana','Nadar','Perigoso'],lv:1},
-    {w:'Turtle',pt:'Tartaruga',no:['Shell','Slow','Ocean','Green','Walk'],noPt:['Casco','Devagar','Mar','Verde','Andar'],lv:1},
+    {w:'Keychain',pt:'Chaveiro',no:['Keys','Door','Lock','Pocket','Ring'],noPt:['Chaves','Porta','Fechadura','Bolso','Argola'],lv:1},
+    {w:'Key',pt:'Chave',no:['Door','Lock','Open','House','Metal'],noPt:['Porta','Fechadura','Abrir','Casa','Metal'],lv:1},
+    {w:'Alarm Clock',pt:'Despertador',no:['Morning','Wake Up','Ring','Time','Bed'],noPt:['Manhã','Acordar','Tocar','Hora','Cama'],lv:1},
     {w:'Clock',pt:'Relógio de Parede',no:['Time','Hours','Minutes','Numbers','Wall'],noPt:['Hora','Horas','Minutos','Números','Parede'],lv:1},
     {w:'Watch',pt:'Relógio de Pulso',no:['Wrist','Time','Hours','Hand','Band'],noPt:['Pulso','Hora','Horas','Mão','Pulseira'],lv:1},
-    {w:'Glasses',pt:'Óculos de Grau',no:['Eyes','See','Read','Face','Frame'],noPt:['Olhos','Enxergar','Ler','Rosto','Armação'],lv:1},
+    {w:'Flashlight',pt:'Lanterna',no:['Dark','Battery','Light','Beam','Night'],noPt:['Escuro','Pilha','Luz','Feixe','Noite'],lv:1},
+    {w:'Candle',pt:'Vela',no:['Fire','Wax','Light','Birthday','Dark'],noPt:['Fogo','Cera','Luz','Aniversário','Escuro'],lv:1},
+    {w:'Scissors',pt:'Tesoura',no:['Cut','Paper','Sharp','Blades','Hair'],noPt:['Cortar','Papel','Afiada','Lâminas','Cabelo'],lv:1},
+    {w:'Mirror',pt:'Espelho',no:['Reflection','Glass','Look','Face','Image'],noPt:['Reflexo','Vidro','Olhar','Rosto','Imagem'],lv:1},
+    {w:'Pillow',pt:'Travesseiro',no:['Bed','Sleep','Head','Soft','Dream'],noPt:['Cama','Dormir','Cabeça','Macio','Sonho'],lv:1},
+    {w:'Blanket',pt:'Cobertor',no:['Cold','Bed','Sleep','Warm','Night'],noPt:['Frio','Cama','Dormir','Quente','Noite'],lv:1},
+    {w:'Towel',pt:'Toalha',no:['Dry','Shower','Beach','Wet','Bath'],noPt:['Secar','Banho','Praia','Molhado','Chuveiro'],lv:1},
+    {w:'Soap',pt:'Sabonete',no:['Wash','Hands','Shower','Clean','Bubbles'],noPt:['Lavar','Mãos','Banho','Limpar','Espuma'],lv:1},
+    {w:'Comb',pt:'Pente',no:['Hair','Brush','Teeth','Mirror','Head'],noPt:['Cabelo','Escova','Dentes','Espelho','Cabeça'],lv:1},
+    {w:'Camera',pt:'Câmera Fotográfica',no:['Photo','Picture','Lens','Flash','Smile'],noPt:['Foto','Imagem','Lente','Flash','Sorriso'],lv:1},
+    {w:'Headphones',pt:'Fones de Ouvido',no:['Music','Ears','Listen','Sound','Audio'],noPt:['Música','Ouvidos','Ouvir','Som','Áudio'],lv:1},
+    {w:'Charger',pt:'Carregador',no:['Battery','Phone','Cable','Plug','Power'],noPt:['Bateria','Celular','Cabo','Tomada','Energia'],lv:1},
+    {w:'Remote Control',pt:'Controle Remoto',no:['TV','Buttons','Channel','Volume','Sofa'],noPt:['TV','Botões','Canal','Volume','Sofá'],lv:1},
+    {w:'Television',pt:'Televisão',no:['Watch','Screen','Channel','Remote','Show'],noPt:['Assistir','Tela','Canal','Controle','Programa'],lv:1},
+    {w:'Guitar',pt:'Violão / Guitarra',no:['Music','Strings','Play','Band','Rock'],noPt:['Música','Cordas','Tocar','Banda','Rock'],lv:1},
+    {w:'Piano',pt:'Piano',no:['Keys','Music','Black','White','Play'],noPt:['Teclas','Música','Preto','Branco','Tocar'],lv:1},
+    {w:'Bicycle',pt:'Bicicleta',no:['Wheels','Pedal','Ride','Helmet','Chain'],noPt:['Rodas','Pedalar','Andar','Capacete','Corrente'],lv:1},
+    {w:'Helmet',pt:'Capacete',no:['Head','Protect','Bike','Motorcycle','Safety'],noPt:['Cabeça','Proteger','Bicicleta','Moto','Segurança'],lv:1},
+    {w:'Skateboard',pt:'Skate',no:['Wheels','Board','Ride','Tricks','Street'],noPt:['Rodas','Prancha','Andar','Manobras','Rua'],lv:1},
+    {w:'Surfboard',pt:'Prancha de Surfe',no:['Waves','Ocean','Stand','Balance','Beach'],noPt:['Ondas','Mar','Em Pé','Equilíbrio','Praia'],lv:1},
+    {w:'Tent',pt:'Barraca de Camping',no:['Camp','Sleep','Forest','Zipper','Outdoor'],noPt:['Acampar','Dormir','Floresta','Zíper','Natureza'],lv:1},
+    {w:'Hammock',pt:'Rede de Descanso',no:['Swing','Trees','Sleep','Relax','Beach'],noPt:['Balançar','Árvores','Dormir','Relaxar','Praia'],lv:1},
+    {w:'Ladder',pt:'Escada',no:['Climb','High','Steps','Wall','Reach'],noPt:['Subir','Alto','Degraus','Parede','Alcançar'],lv:1},
+    {w:'Hammer',pt:'Martelo',no:['Nail','Hit','Tool','Wood','Build'],noPt:['Prego','Bater','Ferramenta','Madeira','Construir'],lv:1},
+    {w:'Paintbrush',pt:'Pincel',no:['Paint','Color','Art','Wall','Canvas'],noPt:['Pintar','Cor','Arte','Parede','Tela'],lv:1},
+    {w:'Broom',pt:'Vassoura',no:['Sweep','Floor','Clean','Dust','Witch'],noPt:['Varrer','Chão','Limpar','Poeira','Bruxa'],lv:1},
+    {w:'Trash Can',pt:'Lixeira',no:['Garbage','Throw','Bag','Waste','Clean'],noPt:['Lixo','Jogar','Saco','Descartar','Limpo'],lv:1},
+    {w:'Binoculars',pt:'Binóculo',no:['See','Far','Eyes','Zoom','Birds'],noPt:['Ver','Longe','Olhos','Zoom','Pássaros'],lv:1},
+    {w:'Compass',pt:'Bússola',no:['North','Direction','Map','Lost','Needle'],noPt:['Norte','Direção','Mapa','Perdido','Agulha'],lv:1},
+    {w:'Telescope',pt:'Telescópio',no:['Stars','Moon','Space','Look','Night'],noPt:['Estrelas','Lua','Espaço','Olhar','Noite'],lv:1},
+    {w:'Map',pt:'Mapa',no:['Directions','Streets','City','GPS','Paper'],noPt:['Direções','Ruas','Cidade','GPS','Papel'],lv:1},
+    {w:'Calendar',pt:'Calendário',no:['Days','Months','Year','Date','Week'],noPt:['Dias','Meses','Ano','Data','Semana'],lv:1},
+    {w:'Calculator',pt:'Calculadora',no:['Numbers','Math','Add','Buttons','Count'],noPt:['Números','Matemática','Somar','Botões','Contar'],lv:1},
+    {w:'Stapler',pt:'Grampeador',no:['Paper','Office','Metal','Join','Desk'],noPt:['Papel','Escritório','Metal','Juntar','Mesa'],lv:1},
+    {w:'Highlighter',pt:'Marca-Texto',no:['Yellow','Pen','Read','Study','Color'],noPt:['Amarelo','Caneta','Ler','Estudar','Cor'],lv:1},
+    {w:'Shopping Cart',pt:'Carrinho de Compras',no:['Supermarket','Wheels','Push','Buy','Groceries'],noPt:['Supermercado','Rodas','Empurrar','Comprar','Compras'],lv:1},
+    {w:'Fire Extinguisher',pt:'Extintor de Incêndio',no:['Fire','Red','Emergency','Spray','Safety'],noPt:['Fogo','Vermelho','Emergência','Apagar','Segurança'],lv:1},
+    {w:'Thermometer',pt:'Termômetro',no:['Fever','Temperature','Sick','Hot','Cold'],noPt:['Febre','Temperatura','Doente','Quente','Frio'],lv:1},
+    {w:'Band-Aid',pt:'Curativo / Band-Aid',no:['Cut','Finger','Blood','Hurt','Skin'],noPt:['Corte','Dedo','Sangue','Machucado','Pele'],lv:1},
+    {w:'Wheelchair',pt:'Cadeira de Rodas',no:['Sit','Wheels','Walk','Hospital','Push'],noPt:['Sentar','Rodas','Andar','Hospital','Empurrar'],lv:1},
     {w:'Shoes',pt:'Sapatos',no:['Feet','Walk','Laces','Wear','Pair'],noPt:['Pés','Andar','Cadarço','Calçar','Par'],lv:1},
     {w:'Jacket',pt:'Jaqueta / Casaco',no:['Cold','Wear','Zipper','Winter','Arms'],noPt:['Frio','Vestir','Zíper','Inverno','Braços'],lv:1},
     {w:'Hat',pt:'Chapéu',no:['Head','Sun','Wear','Cap','Hair'],noPt:['Cabeça','Sol','Usar','Boné','Cabelo'],lv:1},
     {w:'Ring',pt:'Anel',no:['Finger','Gold','Wedding','Jewelry','Hand'],noPt:['Dedo','Ouro','Casamento','Joia','Mão'],lv:1},
     {w:'Necklace',pt:'Colar',no:['Neck','Jewelry','Gold','Chain','Wear'],noPt:['Pescoço','Joia','Ouro','Corrente','Usar'],lv:1},
     {w:'Sofa',pt:'Sofá',no:['Living Room','Sit','TV','Cushion','Relax'],noPt:['Sala','Sentar','TV','Almofada','Relaxar'],lv:1},
-    {w:'Kitchen',pt:'Cozinha',no:['Cook','Food','Stove','Fridge','Room'],noPt:['Cozinhar','Comida','Fogão','Geladeira','Cômodo'],lv:1},
-    {w:'Bathroom',pt:'Banheiro',no:['Shower','Wash','Toilet','Soap','Mirror'],noPt:['Chuveiro','Lavar','Vaso','Sabonete','Espelho'],lv:1},
-    {w:'Garden',pt:'Jardim',no:['Flowers','Plants','Grass','Water','Yard'],noPt:['Flores','Plantas','Grama','Regar','Quintal'],lv:1},
-    {w:'Park',pt:'Parque',no:['Trees','Walk','Bench','Grass','Kids'],noPt:['Árvores','Caminhar','Banco','Grama','Crianças'],lv:1},
-    {w:'Supermarket',pt:'Supermercado',no:['Buy','Food','Cart','Groceries','Shop'],noPt:['Comprar','Comida','Carrinho','Compras','Loja'],lv:1},
+    {w:'Sunscreen',pt:'Protetor Solar',no:['Sun','Beach','Skin','Burn','Summer'],noPt:['Sol','Praia','Pele','Queimar','Verão'],lv:1}
+  ]},
+  {id:'animals',name:'Animals',namePt:'Animais',def:true,words:[
+    {w:'Dog',pt:'Cachorro',no:['Bark','Pet','Puppy','Walk','Tail'],noPt:['Latir','Animal','Filhote','Passear','Rabo'],lv:1},
+    {w:'Cat',pt:'Gato',no:['Meow','Pet','Milk','Mouse','Purr'],noPt:['Miar','Animal','Leite','Rato','Ronronar'],lv:1},
+    {w:'Lion',pt:'Leão',no:['King','Jungle','Roar','Mane','Africa'],noPt:['Rei','Selva','Rugir','Juba','África'],lv:1},
+    {w:'Tiger',pt:'Tigre',no:['Stripes','Orange','Jungle','Cat','Roar'],noPt:['Listras','Laranja','Selva','Felino','Rugir'],lv:1},
+    {w:'Elephant',pt:'Elefante',no:['Trunk','Big','Gray','Africa','Ears'],noPt:['Tromba','Grande','Cinza','África','Orelhas'],lv:1},
+    {w:'Giraffe',pt:'Girafa',no:['Neck','Tall','Spots','Africa','Zoo'],noPt:['Pescoço','Alta','Manchas','África','Zoológico'],lv:1},
+    {w:'Monkey',pt:'Macaco',no:['Banana','Tree','Climb','Jungle','Tail'],noPt:['Banana','Árvore','Subir','Selva','Rabo'],lv:1},
+    {w:'Gorilla',pt:'Gorila',no:['Big','Ape','Jungle','Strong','King Kong'],noPt:['Grande','Macaco','Selva','Forte','King Kong'],lv:1},
+    {w:'Zebra',pt:'Zebra',no:['Stripes','Black','White','Horse','Africa'],noPt:['Listras','Preto','Branco','Cavalo','África'],lv:1},
+    {w:'Kangaroo',pt:'Canguru',no:['Jump','Australia','Pocket','Baby','Tail'],noPt:['Pular','Austrália','Bolsa','Filhote','Rabo'],lv:1},
+    {w:'Koala',pt:'Coala',no:['Australia','Tree','Sleep','Bear','Eucalyptus'],noPt:['Austrália','Árvore','Dormir','Urso','Eucalipto'],lv:1},
+    {w:'Panda',pt:'Urso Panda',no:['China','Black','White','Bamboo','Bear'],noPt:['China','Preto','Branco','Bambu','Urso'],lv:1},
+    {w:'Polar Bear',pt:'Urso Polar',no:['White','Ice','Cold','Arctic','Snow'],noPt:['Branco','Gelo','Frio','Ártico','Neve'],lv:1},
+    {w:'Penguin',pt:'Pinguim',no:['Bird','Ice','Antarctica','Black','Swim'],noPt:['Pássaro','Gelo','Antártida','Preto','Nadar'],lv:1},
+    {w:'Dolphin',pt:'Golfinho',no:['Ocean','Smart','Swim','Jump','Whale'],noPt:['Mar','Inteligente','Nadar','Pular','Baleia'],lv:1},
+    {w:'Whale',pt:'Baleia',no:['Huge','Ocean','Blue','Water','Swim'],noPt:['Gigante','Mar','Azul','Água','Nadar'],lv:1},
+    {w:'Shark',pt:'Tubarão',no:['Ocean','Teeth','Fin','Swim','Dangerous'],noPt:['Mar','Dentes','Barbatana','Nadar','Perigoso'],lv:1},
+    {w:'Octopus',pt:'Polvo',no:['Eight','Arms','Ocean','Ink','Tentacles'],noPt:['Oito','Braços','Mar','Tinta','Tentáculos'],lv:1},
+    {w:'Turtle',pt:'Tartaruga',no:['Shell','Slow','Ocean','Green','Walk'],noPt:['Casco','Devagar','Mar','Verde','Andar'],lv:1},
+    {w:'Crocodile',pt:'Crocodilo / Jacaré',no:['Teeth','River','Green','Swamp','Bite'],noPt:['Dentes','Rio','Verde','Pântano','Morder'],lv:1},
+    {w:'Snake',pt:'Cobra',no:['Slither','Venom','Long','No Legs','Bite'],noPt:['Rastejar','Veneno','Comprida','Sem Pernas','Picada'],lv:1},
+    {w:'Frog',pt:'Sapo',no:['Green','Jump','Pond','Prince','Ribbit'],noPt:['Verde','Pular','Lagoa','Príncipe','Coaxar'],lv:1},
+    {w:'Butterfly',pt:'Borboleta',no:['Wings','Caterpillar','Fly','Colorful','Flower'],noPt:['Asas','Lagarta','Voar','Colorida','Flor'],lv:1},
+    {w:'Honeybee',pt:'Abelha',no:['Honey','Yellow','Flower','Sting','Wings'],noPt:['Mel','Amarela','Flor','Picada','Asas'],lv:1},
+    {w:'Spider',pt:'Aranha',no:['Web','Eight','Legs','Insect','Scary'],noPt:['Teia','Oito','Pernas','Inseto','Medo'],lv:1},
+    {w:'Ant',pt:'Formiga',no:['Small','Picnic','Sugar','Work','Colony'],noPt:['Pequena','Piquenique','Açúcar','Trabalhar','Formigueiro'],lv:1},
+    {w:'Eagle',pt:'Águia',no:['Bird','Fly','Sky','USA','Wings'],noPt:['Pássaro','Voar','Céu','EUA','Asas'],lv:1},
+    {w:'Owl',pt:'Coruja',no:['Night','Eyes','Bird','Wise','Fly'],noPt:['Noite','Olhos','Pássaro','Sábia','Voar'],lv:1},
+    {w:'Parrot',pt:'Papagaio',no:['Talk','Repeat','Green','Bird','Pirate'],noPt:['Falar','Repetir','Verde','Pássaro','Pirata'],lv:1},
+    {w:'Flamingo',pt:'Flamingo',no:['Pink','Bird','One Leg','Tall','Water'],noPt:['Rosa','Pássaro','Uma Perna','Alto','Água'],lv:1},
+    {w:'Peacock',pt:'Pavão',no:['Feathers','Colorful','Bird','Tail','Blue'],noPt:['Penas','Colorido','Pássaro','Cauda','Azul'],lv:1},
+    {w:'Horse',pt:'Cavalo',no:['Ride','Farm','Gallop','Saddle','Cowboy'],noPt:['Montar','Fazenda','Galopar','Sela','Cowboy'],lv:1},
+    {w:'Cow',pt:'Vaca',no:['Milk','Farm','Moo','Beef','Grass'],noPt:['Leite','Fazenda','Muu','Carne','Pasto'],lv:1},
+    {w:'Pig',pt:'Porco',no:['Pink','Mud','Farm','Bacon','Oink'],noPt:['Rosa','Lama','Fazenda','Bacon','Oinc'],lv:1},
+    {w:'Sheep',pt:'Ovelha',no:['Wool','White','Farm','Count','Sleep'],noPt:['Lã','Branca','Fazenda','Contar','Dormir'],lv:1},
+    {w:'Chicken',pt:'Galinha',no:['Egg','Farm','Bird','Feathers','Cluck'],noPt:['Ovo','Fazenda','Ave','Penas','Cacarejar'],lv:1},
+    {w:'Rabbit',pt:'Coelho',no:['Ears','Carrot','Jump','Easter','Bunny'],noPt:['Orelhas','Cenoura','Pular','Páscoa','Fofo'],lv:1},
+    {w:'Mouse',pt:'Rato',no:['Cheese','Small','Cat','Tail','Trap'],noPt:['Queijo','Pequeno','Gato','Rabo','Ratoeira'],lv:1},
+    {w:'Squirrel',pt:'Esquilo',no:['Nuts','Tree','Tail','Acorn','Park'],noPt:['Nozes','Árvore','Rabo','Castanha','Parque'],lv:1},
+    {w:'Bat',pt:'Morcego',no:['Night','Fly','Cave','Vampire','Wings'],noPt:['Noite','Voar','Caverna','Vampiro','Asas'],lv:1},
+    {w:'Wolf',pt:'Lobo',no:['Howl','Moon','Pack','Dog','Forest'],noPt:['Uivar','Lua','Alcateia','Cachorro','Floresta'],lv:1},
+    {w:'Fox',pt:'Raposa',no:['Orange','Tail','Smart','Forest','Dog'],noPt:['Laranja','Rabo','Esperta','Floresta','Cachorro'],lv:1},
+    {w:'Camel',pt:'Camelo',no:['Desert','Hump','Water','Sand','Ride'],noPt:['Deserto','Corcova','Água','Areia','Montar'],lv:1},
+    {w:'Hippopotamus',pt:'Hipopótamo',no:['Water','Big','Africa','River','Heavy'],noPt:['Água','Grande','África','Rio','Pesado'],lv:1},
+    {w:'Rhinoceros',pt:'Rinoceronte',no:['Horn','Gray','Africa','Heavy','Skin'],noPt:['Chifre','Cinza','África','Pesado','Pele'],lv:1},
+    {w:'Chameleon',pt:'Camaleão',no:['Color','Change','Lizard','Tongue','Hide'],noPt:['Cor','Mudar','Lagarto','Língua','Esconder'],lv:1},
+    {w:'Sloth',pt:'Bicho-Preguiça',no:['Slow','Tree','Sleep','Hang','Jungle'],noPt:['Devagar','Árvore','Dormir','Pendurado','Selva'],lv:1},
+    {w:'Crab',pt:'Caranguejo',no:['Beach','Claws','Sideways','Red','Ocean'],noPt:['Praia','Garras','De Lado','Vermelho','Mar'],lv:1},
+    {w:'Jellyfish',pt:'Água-Viva',no:['Ocean','Sting','Transparent','Swim','Tentacles'],noPt:['Mar','Queimar','Transparente','Nadar','Tentáculos'],lv:1},
+    {w:'Dinosaur',pt:'Dinossauro',no:['Extinct','Jurassic','Fossil','T-Rex','Prehistoric'],noPt:['Extinto','Jurássico','Fóssil','T-Rex','Pré-histórico'],lv:1}
+  ]},
+  {id:'general',name:'Places & General',namePt:'Lugares & Geral',def:true,words:[
+    {w:'Beach',pt:'Praia',no:['Sand','Sea','Sun','Waves','Summer'],noPt:['Areia','Mar','Sol','Ondas','Verão'],lv:1},
+    {w:'Ocean',pt:'Mar / Oceano',no:['Water','Blue','Fish','Salt','Swim'],noPt:['Água','Azul','Peixe','Sal','Nadar'],lv:1},
+    {w:'Island',pt:'Ilha',no:['Water','Surrounded','Beach','Boat','Palm'],noPt:['Água','Cercada','Praia','Barco','Palmeira'],lv:1},
+    {w:'Waterfall',pt:'Cachoeira',no:['Water','River','Fall','Rocks','Nature'],noPt:['Água','Rio','Cair','Pedras','Natureza'],lv:1},
+    {w:'Volcano',pt:'Vulcão',no:['Lava','Mountain','Erupt','Hot','Ash'],noPt:['Lava','Montanha','Erupção','Quente','Cinzas'],lv:1},
+    {w:'Desert',pt:'Deserto',no:['Sand','Dry','Hot','Camel','Cactus'],noPt:['Areia','Seco','Quente','Camelo','Cacto'],lv:1},
+    {w:'Mountain',pt:'Montanha',no:['High','Climb','Top','Snow','Hill'],noPt:['Alta','Escalar','Topo','Neve','Morro'],lv:1},
+    {w:'Forest',pt:'Floresta',no:['Trees','Green','Woods','Animals','Nature'],noPt:['Árvores','Verde','Mata','Animais','Natureza'],lv:1},
+    {w:'River',pt:'Rio',no:['Water','Fish','Bridge','Flow','Boat'],noPt:['Água','Peixe','Ponte','Correnteza','Barco'],lv:1},
+    {w:'Cave',pt:'Caverna',no:['Dark','Rock','Bat','Underground','Bear'],noPt:['Escuro','Pedra','Morcego','Subterrâneo','Urso'],lv:1},
+    {w:'Rainbow',pt:'Arco-Íris',no:['Colors','Rain','Sun','Sky','Seven'],noPt:['Cores','Chuva','Sol','Céu','Sete'],lv:1},
+    {w:'Lightning',pt:'Relâmpago',no:['Thunder','Storm','Flash','Sky','Electricity'],noPt:['Trovão','Tempestade','Clarão','Céu','Eletricidade'],lv:1},
+    {w:'Star',pt:'Estrela',no:['Night','Sky','Shine','Moon','Space'],noPt:['Noite','Céu','Brilhar','Lua','Espaço'],lv:1},
+    {w:'Moon',pt:'Lua',no:['Night','Sky','Full','Space','Earth'],noPt:['Noite','Céu','Cheia','Espaço','Terra'],lv:1},
+    {w:'Cloud',pt:'Nuvem',no:['Sky','White','Rain','Fluffy','Sun'],noPt:['Céu','Branca','Chuva','Fofa','Sol'],lv:1},
+    {w:'Airplane',pt:'Avião',no:['Fly','Airport','Wings','Sky','Pilot'],noPt:['Voar','Aeroporto','Asas','Céu','Piloto'],lv:1},
+    {w:'Airport',pt:'Aeroporto',no:['Planes','Flight','Luggage','Passport','Gate'],noPt:['Aviões','Voo','Bagagem','Passaporte','Portão'],lv:1},
+    {w:'Train',pt:'Trem',no:['Track','Station','Ticket','Rail','Passengers'],noPt:['Trilho','Estação','Bilhete','Ferrovia','Passageiros'],lv:1},
+    {w:'Subway',pt:'Metrô',no:['Train','Underground','Station','Ticket','Track'],noPt:['Trem','Subterrâneo','Estação','Bilhete','Trilho'],lv:1},
+    {w:'Taxi',pt:'Táxi',no:['Car','Yellow','Driver','Ride','City'],noPt:['Carro','Amarelo','Motorista','Corrida','Cidade'],lv:1},
+    {w:'Helicopter',pt:'Helicóptero',no:['Fly','Sky','Blades','Air','Pilot'],noPt:['Voar','Céu','Hélices','Ar','Piloto'],lv:1},
+    {w:'Boat',pt:'Barco',no:['Water','Ocean','Sail','Lake','Captain'],noPt:['Água','Mar','Navegar','Lago','Capitão'],lv:1},
+    {w:'Submarine',pt:'Submarino',no:['Underwater','Ocean','Yellow','Periscope','Navy'],noPt:['Debaixo da Água','Mar','Amarelo','Periscópio','Marinha'],lv:1},
+    {w:'Traffic Jam',pt:'Engarrafamento',no:['Cars','Road','Slow','Horn','Rush'],noPt:['Carros','Estrada','Lento','Buzina','Trânsito'],lv:1},
+    {w:'Bridge',pt:'Ponte',no:['River','Cross','Road','Water','Connect'],noPt:['Rio','Atravessar','Estrada','Água','Conectar'],lv:1},
+    {w:'Castle',pt:'Castelo',no:['King','Queen','Princess','Tower','Stone'],noPt:['Rei','Rainha','Princesa','Torre','Pedra'],lv:1},
+    {w:'Lighthouse',pt:'Farol',no:['Ocean','Ships','Light','Tower','Coast'],noPt:['Mar','Navios','Luz','Torre','Costa'],lv:1},
+    {w:'Igloo',pt:'Iglu',no:['Ice','Snow','House','Cold','Eskimo'],noPt:['Gelo','Neve','Casa','Frio','Esquimó'],lv:1},
+    {w:'Treehouse',pt:'Casa na Árvore',no:['Wood','Climb','Ladder','Kids','Branches'],noPt:['Madeira','Subir','Escada','Crianças','Galhos'],lv:1},
+    {w:'Hotel',pt:'Hotel',no:['Room','Bed','Reception','Key','Vacation'],noPt:['Quarto','Cama','Recepção','Chave','Férias'],lv:1},
     {w:'Restaurant',pt:'Restaurante',no:['Eat','Menu','Waiter','Food','Table'],noPt:['Comer','Cardápio','Garçom','Comida','Mesa'],lv:1},
+    {w:'Bakery',pt:'Padaria',no:['Bread','Cake','Morning','Bake','Flour'],noPt:['Pão','Bolo','Manhã','Assar','Farinha'],lv:1},
+    {w:'Supermarket',pt:'Supermercado',no:['Buy','Food','Cart','Groceries','Shop'],noPt:['Comprar','Comida','Carrinho','Compras','Loja'],lv:1},
+    {w:'Pharmacy',pt:'Farmácia',no:['Medicine','Doctor','Pills','Sick','Prescription'],noPt:['Remédio','Médico','Comprimidos','Doente','Receita'],lv:1},
     {w:'Hospital',pt:'Hospital',no:['Doctor','Nurse','Sick','Medicine','Emergency'],noPt:['Médico','Enfermeira','Doente','Remédio','Emergência'],lv:1},
     {w:'School',pt:'Escola',no:['Students','Teacher','Learn','Class','Books'],noPt:['Alunos','Professor','Aprender','Aula','Livros'],lv:1},
     {w:'University',pt:'Universidade / Faculdade',no:['College','Degree','Students','Study','Campus'],noPt:['Faculdade','Diploma','Estudantes','Estudar','Campus'],lv:1},
+    {w:'Library',pt:'Biblioteca',no:['Books','Quiet','Borrow','Read','Study'],noPt:['Livros','Silêncio','Emprestar','Ler','Estudar'],lv:1},
+    {w:'Bookstore',pt:'Livraria',no:['Books','Read','Pages','Shelf','Buy'],noPt:['Livros','Ler','Páginas','Prateleira','Comprar'],lv:1},
+    {w:'Museum',pt:'Museu',no:['Art','Paintings','History','Gallery','Statue'],noPt:['Arte','Quadros','História','Galeria','Estátua'],lv:1},
+    {w:'Cinema',pt:'Cinema',no:['Popcorn','Movie','Screen','Ticket','Dark'],noPt:['Pipoca','Filme','Tela','Ingresso','Escuro'],lv:1},
+    {w:'Stadium',pt:'Estádio',no:['Soccer','Crowd','Field','Goal','Match'],noPt:['Futebol','Torcida','Campo','Gol','Partida'],lv:1},
+    {w:'Gym',pt:'Academia',no:['Workout','Weights','Muscle','Exercise','Treadmill'],noPt:['Treinar','Pesos','Músculo','Exercício','Esteira'],lv:1},
+    {w:'Swimming Pool',pt:'Piscina',no:['Water','Swim','Blue','Summer','Jump'],noPt:['Água','Nadar','Azul','Verão','Pular'],lv:1},
+    {w:'Park',pt:'Parque',no:['Trees','Walk','Bench','Grass','Kids'],noPt:['Árvores','Caminhar','Banco','Grama','Crianças'],lv:1},
+    {w:'Garden',pt:'Jardim',no:['Flowers','Plants','Grass','Water','Yard'],noPt:['Flores','Plantas','Grama','Regar','Quintal'],lv:1},
+    {w:'Zoo',pt:'Zoológico',no:['Animals','Cage','Visit','Lions','Tickets'],noPt:['Animais','Jaula','Visitar','Leões','Ingressos'],lv:1},
+    {w:'Circus',pt:'Circo',no:['Clown','Tent','Acrobat','Show','Magic'],noPt:['Palhaço','Tenda','Acrobata','Show','Mágica'],lv:1},
+    {w:'Farm',pt:'Fazenda',no:['Animals','Cow','Tractor','Barn','Country'],noPt:['Animais','Vaca','Trator','Celeiro','Campo'],lv:1},
+    {w:'Barber Shop',pt:'Barbearia',no:['Haircut','Beard','Razor','Chair','Scissors'],noPt:['Corte','Barba','Navalha','Cadeira','Tesoura'],lv:1},
+    {w:'Kitchen',pt:'Cozinha',no:['Cook','Food','Stove','Fridge','Room'],noPt:['Cozinhar','Comida','Fogão','Geladeira','Cômodo'],lv:1},
+    {w:'Bathroom',pt:'Banheiro',no:['Shower','Wash','Toilet','Soap','Mirror'],noPt:['Chuveiro','Lavar','Vaso','Sabonete','Espelho'],lv:1},
+    {w:'Garage',pt:'Garagem',no:['Car','Park','Door','Tools','House'],noPt:['Carro','Estacionar','Portão','Ferramentas','Casa'],lv:1},
+    {w:'Elevator',pt:'Elevador',no:['Up','Down','Building','Floor','Button'],noPt:['Subir','Descer','Prédio','Andar','Botão'],lv:1},
+    {w:'Wedding',pt:'Casamento',no:['Bride','Groom','Ring','Dress','Church'],noPt:['Noiva','Noivo','Aliança','Vestido','Igreja'],lv:1},
+    {w:'Birthday',pt:'Aniversário',no:['Cake','Candles','Age','Wish','Party'],noPt:['Bolo','Velas','Idade','Pedido','Festa'],lv:1},
+    {w:'Carnival',pt:'Carnaval',no:['Samba','Parade','Costume','Brazil','Street'],noPt:['Samba','Desfile','Fantasia','Brasil','Rua'],lv:1},
+    {w:'Sandcastle',pt:'Castelo de Areia',no:['Beach','Bucket','Shovel','Ocean','Build'],noPt:['Praia','Balde','Pá','Mar','Construir'],lv:1},
+    {w:'Campfire',pt:'Fogueira',no:['Fire','Wood','Tent','Marshmallow','Night'],noPt:['Fogo','Madeira','Barraca','Marshmallow','Noite'],lv:1},
+    {w:'Ferris Wheel',pt:'Roda-Gigante',no:['Park','Round','High','Ride','Carnival'],noPt:['Parque','Redonda','Alta','Brinquedo','Diversão'],lv:1},
+    {w:'Roller Coaster',pt:'Montanha-Russa',no:['Park','Fast','Track','Scream','Loop'],noPt:['Parque','Rápida','Trilho','Gritar','Loop'],lv:1},
+    {w:'Astronaut',pt:'Astronauta',no:['Space','Moon','Rocket','Suit','NASA'],noPt:['Espaço','Lua','Foguete','Traje','NASA'],lv:1},
     {w:'Newspaper',pt:'Jornal',no:['News','Read','Paper','Morning','Articles'],noPt:['Notícias','Ler','Papel','Manhã','Artigos'],lv:1},
-    {w:'Television',pt:'Televisão',no:['Watch','Screen','Channel','Remote','Show'],noPt:['Assistir','Tela','Canal','Controle','Programa'],lv:1}
+    {w:'Postcard',pt:'Cartão-Postal',no:['Vacation','Photo','Mail','Stamp','Send'],noPt:['Férias','Foto','Correio','Selo','Enviar'],lv:1},
+    {w:'Souvenir',pt:'Lembrancinha',no:['Trip','Gift','Magnet','Tourist','Memory'],noPt:['Viagem','Presente','Imã','Turista','Memória'],lv:1}
   ]},
   {id:'food',name:'Food & Drinks',namePt:'Comidas & Bebidas',def:true,words:[
     {w:'Pizza',pt:'Pizza',no:['Cheese','Slice','Oven','Italy','Pepperoni'],noPt:['Queijo','Fatia','Forno','Itália','Calabresa'],lv:1},
@@ -683,47 +787,50 @@ const DEFAULT_CATS=[
     {w:'Coffee',pt:'Café',no:['Morning','Caffeine','Cup','Hot','Beans'],noPt:['Manhã','Cafeína','Xícara','Quente','Grãos'],lv:1},
     {w:'Popcorn',pt:'Pipoca',no:['Movies','Corn','Butter','Salt','Microwave'],noPt:['Cinema','Milho','Manteiga','Sal','Micro-ondas'],lv:1},
     {w:'Pancake',pt:'Panqueca',no:['Breakfast','Syrup','Flour','Flip','Stack'],noPt:['Café da Manhã','Calda','Farinha','Virar','Pilha'],lv:1},
+    {w:'Waffle',pt:'Waffle',no:['Breakfast','Squares','Syrup','Butter','Toaster'],noPt:['Café da Manhã','Quadrados','Calda','Manteiga','Torradeira'],lv:1},
     {w:'Lasagna',pt:'Lasanha',no:['Pasta','Layers','Cheese','Sauce','Oven'],noPt:['Massa','Camadas','Queijo','Molho','Forno'],lv:1},
+    {w:'Spaghetti',pt:'Espaguete',no:['Pasta','Italy','Noodles','Fork','Tomato'],noPt:['Macarrão','Itália','Fios','Garfo','Tomate'],lv:1},
     {w:'Taco',pt:'Taco',no:['Mexico','Tortilla','Salsa','Meat','Crunchy'],noPt:['México','Tortilha','Molho','Carne','Crocante'],lv:1},
+    {w:'Burrito',pt:'Burrito',no:['Mexico','Wrap','Beans','Rice','Tortilla'],noPt:['México','Enrolado','Feijão','Arroz','Tortilha'],lv:1},
     {w:'Guacamole',pt:'Guacamole',no:['Avocado','Green','Lime','Mexico','Chips'],noPt:['Abacate','Verde','Limão','México','Nachos'],lv:1},
+    {w:'Nachos',pt:'Nachos',no:['Chips','Cheese','Mexico','Salsa','Crunchy'],noPt:['Salgadinho','Queijo','México','Molho','Crocante'],lv:1},
     {w:'Croissant',pt:'Croissant',no:['France','Butter','Pastry','Breakfast','Crescent'],noPt:['França','Manteiga','Massa','Café da Manhã','Meia-Lua'],lv:1},
     {w:'Watermelon',pt:'Melancia',no:['Red','Green','Seeds','Summer','Fruit'],noPt:['Vermelha','Verde','Sementes','Verão','Fruta'],lv:1},
     {w:'Pineapple',pt:'Abacaxi',no:['Yellow','Tropical','Crown','Fruit','Sour'],noPt:['Amarelo','Tropical','Coroa','Fruta','Azedo'],lv:1},
     {w:'Strawberry',pt:'Morango',no:['Red','Berry','Sweet','Fruit','Cream'],noPt:['Vermelho','Fruta','Doce','Sementes','Creme'],lv:1},
+    {w:'Banana',pt:'Banana',no:['Yellow','Monkey','Fruit','Peel','Smoothie'],noPt:['Amarela','Macaco','Fruta','Casca','Vitamina'],lv:1},
     {w:'Avocado',pt:'Abacate',no:['Green','Seed','Toast','Guacamole','Fruit'],noPt:['Verde','Caroço','Torrada','Guacamole','Fruta'],lv:1},
     {w:'Honey',pt:'Mel',no:['Bee','Sweet','Yellow','Jar','Bear'],noPt:['Abelha','Doce','Amarelo','Pote','Urso'],lv:1},
     {w:'Cheese',pt:'Queijo',no:['Milk','Mouse','Yellow','Slice','Melt'],noPt:['Leite','Rato','Amarelo','Fatia','Derreter'],lv:1},
-    {w:'Spaghetti',pt:'Espaguete',no:['Pasta','Italy','Noodles','Fork','Tomato'],noPt:['Macarrão','Itália','Fios','Garfo','Tomate'],lv:1},
     {w:'Barbecue',pt:'Churrasco',no:['Meat','Grill','Fire','Coal','Weekend'],noPt:['Carne','Grelha','Fogo','Carvão','Fim de Semana'],lv:1},
     {w:'Fried Chicken',pt:'Frango Frito',no:['Crispy','Wings','Bucket','Hot','Fast Food'],noPt:['Crocante','Asinhas','Balde','Quente','Fast Food'],lv:1},
     {w:'Garlic Bread',pt:'Pão de Alho',no:['Butter','Toast','Barbecue','Oven','Slice'],noPt:['Manteiga','Torrada','Churrasco','Forno','Fatia'],lv:1},
-    {w:'Brownie',pt:'Brownie',no:['Chocolate','Square','Bake','Dessert','Sweet'],noPt:['Chocolate','Quadrado','Assar','Sobremesa','Doce'],lv:1},
-    {w:'Nachos',pt:'Nachos',no:['Chips','Cheese','Mexico','Salsa','Crunchy'],noPt:['Salgadinho','Queijo','México','Molho','Crocante'],lv:1},
-    {w:'Smoothie',pt:'Vitamina de Frutas',no:['Blender','Banana','Cold','Drink','Fruit'],noPt:['Liquidificador','Banana','Gelado','Bebida','Fruta'],lv:1},
-    {w:'Iced Tea',pt:'Chá Gelado',no:['Cold','Lemon','Summer','Drink','Glass'],noPt:['Gelado','Limão','Verão','Bebida','Copo'],lv:1},
-    {w:'Lemonade',pt:'Limonada',no:['Lemon','Juice','Water','Sugar','Sour'],noPt:['Limão','Suco','Água','Açúcar','Azedo'],lv:1},
-    {w:'Milkshake',pt:'Milk-shake',no:['Ice Cream','Milk','Straw','Blender','Thick'],noPt:['Sorvete','Leite','Canudo','Liquidificador','Cremoso'],lv:1},
     {w:'Hot Dog',pt:'Cachorro-Quente',no:['Sausage','Bun','Mustard','Ketchup','Street'],noPt:['Salsicha','Pão','Mostarda','Ketchup','Rua'],lv:1},
+    {w:'Sandwich',pt:'Sanduíche',no:['Bread','Slice','Lunch','Ham','Cheese'],noPt:['Pão','Fatia','Lanche','Presunto','Queijo'],lv:1},
     {w:'Omelet',pt:'Omelete',no:['Eggs','Pan','Breakfast','Cheese','Beat'],noPt:['Ovos','Frigideira','Café da Manhã','Queijo','Bater'],lv:1},
     {w:'Bacon',pt:'Bacon',no:['Pork','Crispy','Breakfast','Fat','Fry'],noPt:['Porco','Crocante','Café da Manhã','Gordura','Fritar'],lv:1},
+    {w:'Salad',pt:'Salada',no:['Lettuce','Tomato','Healthy','Green','Dressing'],noPt:['Alface','Tomate','Saudável','Verde','Tempero'],lv:1},
+    {w:'Soup',pt:'Sopa',no:['Bowl','Spoon','Hot','Winter','Broth'],noPt:['Tigela','Colher','Quente','Inverno','Caldo'],lv:1},
+    {w:'Brownie',pt:'Brownie',no:['Chocolate','Square','Bake','Dessert','Sweet'],noPt:['Chocolate','Quadrado','Assar','Sobremesa','Doce'],lv:1},
     {w:'Donut',pt:'Rosquinha / Donut',no:['Hole','Sweet','Glaze','Fried','Police'],noPt:['Buraco','Doce','Cobertura','Frita','Polícia'],lv:1},
     {w:'Cupcake',pt:'Cupcake',no:['Small','Cake','Frosting','Bake','Paper'],noPt:['Pequeno','Bolo','Cobertura','Assar','Forminha'],lv:1},
     {w:'Cheesecake',pt:'Cheesecake',no:['Cream Cheese','Berry','Crust','Dessert','Slice'],noPt:['Cream Cheese','Calda','Biscoito','Sobremesa','Fatia'],lv:1},
-    {w:'Orange Juice',pt:'Suco de Laranja',no:['Breakfast','Fruit','Glass','Drink','Vitamin C'],noPt:['Café da Manhã','Fruta','Copo','Beber','Vitamina C'],lv:1},
-    {w:'Banana',pt:'Banana',no:['Yellow','Monkey','Fruit','Peel','Smoothie'],noPt:['Amarela','Macaco','Fruta','Casca','Vitamina'],lv:1},
     {w:'Apple Pie',pt:'Torta de Maçã',no:['Fruit','Bake','Cinnamon','Dessert','Crust'],noPt:['Fruta','Assar','Canela','Sobremesa','Massa'],lv:1},
-    {w:'Salad',pt:'Salada',no:['Lettuce','Tomato','Healthy','Green','Dressing'],noPt:['Alface','Tomate','Saudável','Verde','Tempero'],lv:1},
-    {w:'Soup',pt:'Sopa',no:['Bowl','Spoon','Hot','Winter','Broth'],noPt:['Tigela','Colher','Quente','Inverno','Caldo'],lv:1},
-    {w:'Sandwich',pt:'Sanduíche',no:['Bread','Slice','Lunch','Ham','Cheese'],noPt:['Pão','Fatia','Lanche','Presunto','Queijo'],lv:1},
-    {w:'Peanut Butter',pt:'Pasta de Amendoim',no:['Nuts','Jelly','Spread','Toast','Brown'],noPt:['Amendoim','Geleia','Passar','Torrada','Marrom'],lv:1},
+    {w:'Churros',pt:'Churros',no:['Sugar','Cinnamon','Fried','Dulce de Leche','Spain'],noPt:['Açúcar','Canela','Frito','Doce de Leite','Espanha'],lv:1},
+    {w:'Cotton Candy',pt:'Algodão-Doce',no:['Pink','Sugar','Stick','Circus','Fluffy'],noPt:['Rosa','Açúcar','Palito','Circo','Fofo'],lv:1},
     {w:'Marshmallow',pt:'Marshmallow',no:['White','Soft','Campfire','Stick','Sweet'],noPt:['Branco','Macio','Fogueira','Espeto','Doce'],lv:1},
-    {w:'Cinnamon',pt:'Canela',no:['Spice','Brown','Apple','Smell','Powder'],noPt:['Tempero','Marrom','Maçã','Cheiro','Pó'],lv:1},
-    {w:'Garlic',pt:'Alho',no:['Vampire','Smell','Clove','Cook','Onion'],noPt:['Vampiro','Cheiro','Dente','Cozinhar','Cebola'],lv:1},
-    {w:'Olive Oil',pt:'Azeite de Oliva',no:['Salad','Bottle','Mediterranean','Fat','Green'],noPt:['Salada','Garrafa','Mediterrâneo','Gordura','Verde'],lv:1},
+    {w:'Peanut Butter',pt:'Pasta de Amendoim',no:['Nuts','Jelly','Spread','Toast','Brown'],noPt:['Amendoim','Geleia','Passar','Torrada','Marrom'],lv:1},
+    {w:'Smoothie',pt:'Vitamina de Frutas',no:['Blender','Banana','Cold','Drink','Fruit'],noPt:['Liquidificador','Banana','Gelado','Bebida','Fruta'],lv:1},
+    {w:'Milkshake',pt:'Milk-shake',no:['Ice Cream','Milk','Straw','Blender','Thick'],noPt:['Sorvete','Leite','Canudo','Liquidificador','Cremoso'],lv:1},
+    {w:'Lemonade',pt:'Limonada',no:['Lemon','Juice','Water','Sugar','Sour'],noPt:['Limão','Suco','Água','Açúcar','Azedo'],lv:1},
+    {w:'Orange Juice',pt:'Suco de Laranja',no:['Breakfast','Fruit','Glass','Drink','Vitamin C'],noPt:['Café da Manhã','Fruta','Copo','Beber','Vitamina C'],lv:1},
+    {w:'Iced Tea',pt:'Chá Gelado',no:['Cold','Lemon','Summer','Drink','Glass'],noPt:['Gelado','Limão','Verão','Bebida','Copo'],lv:1},
     {w:'Sparkling Water',pt:'Água com Gás',no:['Bubbles','Drink','Clear','Bottle','Fizz'],noPt:['Bolhas','Beber','Transparente','Garrafa','Gás'],lv:1},
-    {w:'Espresso',pt:'Café Expresso',no:['Small','Strong','Coffee','Machine','Shot'],noPt:['Pequeno','Forte','Café','Máquina','Dose'],lv:1},
     {w:'Champagne',pt:'Champanhe',no:['Bubbles','Toast','New Year','Cork','Pop'],noPt:['Bolhas','Brinde','Ano Novo','Rolha','Estourar'],lv:1},
-    {w:'Fondue',pt:'Fondue',no:['Cheese','Chocolate','Pot','Fork','Winter'],noPt:['Queijo','Chocolate','Panela','Garfo','Inverno'],lv:1}
+    {w:'Fondue',pt:'Fondue',no:['Cheese','Chocolate','Pot','Fork','Winter'],noPt:['Queijo','Chocolate','Panela','Garfo','Inverno'],lv:1},
+    {w:'Garlic',pt:'Alho',no:['Vampire','Smell','Clove','Cook','Onion'],noPt:['Vampiro','Cheiro','Dente','Cozinhar','Cebola'],lv:1},
+    {w:'Cinnamon',pt:'Canela',no:['Spice','Brown','Apple','Smell','Powder'],noPt:['Tempero','Marrom','Maçã','Cheiro','Pó'],lv:1},
+    {w:'Olive Oil',pt:'Azeite de Oliva',no:['Salad','Bottle','Mediterranean','Fat','Green'],noPt:['Salada','Garrafa','Mediterrâneo','Gordura','Verde'],lv:1}
   ]},
   {id:'xmas',name:'Christmas & Holidays',namePt:'Natal & Festas',def:true,words:[
     {w:'Santa Claus',pt:'Papai Noel',no:['Red','Beard','North Pole','Sleigh','Gifts'],noPt:['Vermelho','Barba','Polo Norte','Trenó','Presentes'],lv:1},
@@ -789,15 +896,33 @@ const DEFAULT_CATS=[
     {w:'Video Call',pt:'Chamada de Vídeo',no:['Camera','Teams','Zoom','Screen','Online'],noPt:['Câmera','Teams','Zoom','Tela','Online'],lv:1},
     {w:'Vacation',pt:'Férias',no:['Rest','Days Off','Travel','Beach','Work'],noPt:['Descanso','Folga','Viajar','Praia','Trabalho'],lv:1}
   ]},
-  {id:'fun',name:'Culture, Movies & Fun',namePt:'Cultura, Filmes & Diversão',def:true,words:[
+  {id:'fun',name:'Actions, Culture & Fun',namePt:'Ações, Cultura & Diversão',def:true,words:[
+    {w:'Dance',pt:'Dançar',no:['Music','Move','Party','Rhythm','Steps'],noPt:['Música','Mexer','Festa','Ritmo','Passos'],lv:1},
+    {w:'Sing',pt:'Cantar',no:['Voice','Music','Song','Microphone','Lyrics'],noPt:['Voz','Música','Canção','Microfone','Letra'],lv:1},
+    {w:'Cook',pt:'Cozinhar',no:['Kitchen','Food','Pan','Chef','Recipe'],noPt:['Cozinha','Comida','Panela','Chef','Receita'],lv:1},
+    {w:'Swim',pt:'Nadar',no:['Water','Pool','Ocean','Fish','Summer'],noPt:['Água','Piscina','Mar','Peixe','Verão'],lv:1},
+    {w:'Sleep',pt:'Dormir',no:['Bed','Night','Dream','Tired','Pillow'],noPt:['Cama','Noite','Sonho','Cansado','Travesseiro'],lv:1},
+    {w:'Run',pt:'Correr',no:['Fast','Shoes','Race','Walk','Track'],noPt:['Rápido','Tênis','Corrida','Andar','Pista'],lv:1},
+    {w:'Bake',pt:'Assar',no:['Oven','Cake','Bread','Kitchen','Heat'],noPt:['Forno','Bolo','Pão','Cozinha','Calor'],lv:1},
+    {w:'Camp',pt:'Acampar',no:['Tent','Forest','Fire','Nature','Sleep'],noPt:['Barraca','Floresta','Fogo','Natureza','Dormir'],lv:1},
+    {w:'Whisper',pt:'Sussurrar',no:['Quiet','Low','Voice','Ear','Secret'],noPt:['Baixo','Silêncio','Voz','Ouvido','Segredo'],lv:1},
+    {w:'Snore',pt:'Roncar',no:['Sleep','Noise','Nose','Night','Loud'],noPt:['Dormir','Barulho','Nariz','Noite','Alto'],lv:1},
+    {w:'Yawn',pt:'Bocejar',no:['Tired','Sleepy','Mouth','Open','Contagious'],noPt:['Cansado','Sono','Boca','Abrir','Contagioso'],lv:1},
+    {w:'Sneeze',pt:'Espirrar',no:['Nose','Allergy','Bless You','Cold','Pepper'],noPt:['Nariz','Alergia','Saúde','Gripe','Pimenta'],lv:1},
+    {w:'Hiccup',pt:'Soluçar',no:['Water','Scare','Sound','Repeat','Drink'],noPt:['Água','Susto','Som','Repetir','Beber'],lv:1},
+    {w:'Wink',pt:'Piscar um Olho',no:['Eye','Close','One','Smile','Secret'],noPt:['Olho','Fechar','Um','Sorrir','Segredo'],lv:1},
+    {w:'Juggle',pt:'Fazer Malabarismo',no:['Balls','Air','Circus','Throw','Catch'],noPt:['Bolas','Ar','Circo','Jogar','Pegar'],lv:1},
+    {w:'Meditate',pt:'Meditar',no:['Breathe','Calm','Mind','Zen','Quiet'],noPt:['Respirar','Calma','Mente','Zen','Silêncio'],lv:1},
+    {w:'Daydream',pt:'Sonhar Acordado',no:['Think','Imagine','Clouds','Distracted','Mind'],noPt:['Pensar','Imaginar','Nuvens','Distraído','Mente'],lv:1},
+    {w:'Improvise',pt:'Improvisar',no:['Plan','Prepare','Spontaneous','Script','Invent'],noPt:['Planejar','Preparar','Espontâneo','Roteiro','Inventar'],lv:1},
+    {w:'Celebrate',pt:'Comemorar',no:['Party','Happy','Win','Toast','Cheer'],noPt:['Festa','Feliz','Ganhar','Brindar','Torcer'],lv:1},
+    {w:'Oversleep',pt:'Dormir Demais',no:['Alarm','Late','Morning','Bed','Wake Up'],noPt:['Alarme','Atrasado','Manhã','Cama','Acordar'],lv:1},
     {w:'Karaoke',pt:'Karaokê',no:['Sing','Microphone','Lyrics','Song','Bar'],noPt:['Cantar','Microfone','Letra','Música','Bar'],lv:1},
     {w:'Podcast',pt:'Podcast',no:['Audio','Listen','Episode','Spotify','Host'],noPt:['Áudio','Ouvir','Episódio','Spotify','Apresentador'],lv:1},
-    {w:'Binge Watch',pt:'Maratonar Série',no:['Netflix','Episodes','TV','Sofa','Series'],noPt:['Netflix','Episódios','TV','Sofá','Série'],lv:1},
     {w:'Selfie',pt:'Selfie',no:['Photo','Phone','Camera','Face','Pose'],noPt:['Foto','Celular','Câmera','Rosto','Pose'],lv:1},
     {w:'Spoiler',pt:'Spoiler',no:['Ending','Movie','Reveal','Secret','Plot'],noPt:['Final','Filme','Revelar','Segredo','História'],lv:1},
     {w:'Superpower',pt:'Superpoder',no:['Hero','Fly','Invisible','Marvel','Strength'],noPt:['Herói','Voar','Invisível','Marvel','Força'],lv:1},
     {w:'Time Travel',pt:'Viagem no Tempo',no:['Future','Past','Machine','DeLorean','Clock'],noPt:['Futuro','Passado','Máquina','DeLorean','Relógio'],lv:1},
-    {w:'Escape Room',pt:'Escape Room',no:['Locked','Clues','Puzzle','Clock','Key'],noPt:['Trancado','Pistas','Enigma','Relógio','Chave'],lv:1},
     {w:'Playlist',pt:'Playlist',no:['Songs','Music','Spotify','Shuffle','List'],noPt:['Músicas','Som','Spotify','Aleatório','Lista'],lv:1},
     {w:'Autograph',pt:'Autógrafo',no:['Famous','Signature','Pen','Celebrity','Fan'],noPt:['Famoso','Assinatura','Caneta','Celebridade','Fã'],lv:1},
     {w:'Harry Potter',pt:'Harry Potter',no:['Wizard','Wand','Hogwarts','Scar','Magic'],noPt:['Bruxo','Varinha','Hogwarts','Cicatriz','Magia'],lv:1},
@@ -815,38 +940,8 @@ const DEFAULT_CATS=[
     {w:'Board Game',pt:'Jogo de Tabuleiro',no:['Dice','Pieces','Cards','Turn','Table'],noPt:['Dados','Peças','Cartas','Vez','Mesa'],lv:1},
     {w:'Video Game',pt:'Videogame',no:['Console','Controller','Play','Screen','Level'],noPt:['Console','Controle','Jogar','Tela','Fase'],lv:1},
     {w:'Magic Trick',pt:'Truque de Mágica',no:['Rabbit','Hat','Card','Illusion','Disappear'],noPt:['Coelho','Cartola','Carta','Ilusão','Desaparecer'],lv:1},
-    {w:'Stand-Up Comedy',pt:'Stand-Up Comedy',no:['Comedian','Microphone','Laugh','Jokes','Stage'],noPt:['Comediante','Microfone','Rir','Piadas','Palco'],lv:1},
     {w:'Paparazzi',pt:'Paparazzi',no:['Photographer','Celebrity','Camera','Flash','Famous'],noPt:['Fotógrafo','Celebridade','Câmera','Flash','Famoso'],lv:1},
-    {w:'Pop Music',pt:'Música Pop',no:['Radio','Dance','Singer','Hit','Song'],noPt:['Rádio','Dançar','Cantor','Sucesso','Música'],lv:1},
-    {w:'Movie Theater',pt:'Cinema',no:['Popcorn','Screen','Ticket','Dark','Film'],noPt:['Pipoca','Tela','Ingresso','Escuro','Filme'],lv:1},
     {w:'Red Carpet',pt:'Tapete Vermelho',no:['Oscar','Celebrities','Dress','Walk','Premiere'],noPt:['Oscar','Celebridades','Vestido','Andar','Estreia'],lv:1}
-  ]},
-  {id:'act',name:'Verbs & Actions',namePt:'Verbos & Ações',def:true,words:[
-    {w:'Daydream',pt:'Sonhar Acordado',no:['Think','Imagine','Clouds','Distracted','Mind'],noPt:['Pensar','Imaginar','Nuvens','Distraído','Mente'],lv:1},
-    {w:'Improvise',pt:'Improvisar',no:['Plan','Prepare','Spontaneous','Script','Invent'],noPt:['Planejar','Preparar','Espontâneo','Roteiro','Inventar'],lv:1},
-    {w:'Whisper',pt:'Sussurrar',no:['Quiet','Low','Voice','Ear','Secret'],noPt:['Baixo','Silêncio','Voz','Ouvido','Segredo'],lv:1},
-    {w:'Multitask',pt:'Fazer Várias Coisas',no:['Several','Same Time','Focus','Busy','Juggle'],noPt:['Várias','Mesmo Tempo','Foco','Ocupado','Equilibrar'],lv:1},
-    {w:'Celebrate',pt:'Comemorar',no:['Party','Happy','Win','Toast','Cheer'],noPt:['Festa','Feliz','Ganhar','Brindar','Torcer'],lv:1},
-    {w:'Oversleep',pt:'Dormir Demais',no:['Alarm','Late','Morning','Bed','Wake Up'],noPt:['Alarme','Atrasado','Manhã','Cama','Acordar'],lv:1},
-    {w:'Juggle',pt:'Fazer Malabarismo',no:['Balls','Air','Circus','Throw','Catch'],noPt:['Bolas','Ar','Circo','Jogar','Pegar'],lv:1},
-    {w:'Take a Photo',pt:'Tirar uma Foto',no:['Picture','Camera','Smile','Phone','Pose'],noPt:['Imagem','Câmera','Sorriso','Celular','Pose'],lv:1},
-    {w:'Dance',pt:'Dançar',no:['Music','Move','Party','Rhythm','Steps'],noPt:['Música','Mexer','Festa','Ritmo','Passos'],lv:1},
-    {w:'Teleport',pt:'Teletransportar',no:['Instant','Move','Space','Sci-Fi','Appear'],noPt:['Instantâneo','Mover','Espaço','Ficção','Aparecer'],lv:1},
-    {w:'Snore',pt:'Roncar',no:['Sleep','Noise','Nose','Night','Loud'],noPt:['Dormir','Barulho','Nariz','Noite','Alto'],lv:1},
-    {w:'Yawn',pt:'Bocejar',no:['Tired','Sleepy','Mouth','Open','Contagious'],noPt:['Cansado','Sono','Boca','Abrir','Contagioso'],lv:1},
-    {w:'Sneeze',pt:'Espirrar',no:['Nose','Allergy','Bless You','Cold','Pepper'],noPt:['Nariz','Alergia','Saúde','Gripe','Pimenta'],lv:1},
-    {w:'Hiccup',pt:'Soluçar',no:['Water','Scare','Sound','Repeat','Drink'],noPt:['Água','Susto','Som','Repetir','Beber'],lv:1},
-    {w:'Wink',pt:'Piscar um Olho',no:['Eye','Close','One','Smile','Secret'],noPt:['Olho','Fechar','Um','Sorrir','Segredo'],lv:1},
-    {w:'Sneak',pt:'Andar Escondido',no:['Quiet','Tiploe','Secret','Hide','Slow'],noPt:['Silêncio','Pontas dos Pés','Segredo','Esconder','Devagar'],lv:1},
-    {w:'Meditate',pt:'Meditar',no:['Breathe','Calm','Mind','Zen','Quiet'],noPt:['Respirar','Calma','Mente','Zen','Silêncio'],lv:1},
-    {w:'Run Fast',pt:'Correr Rápido',no:['Race','Speed','Shoes','Jog','Track'],noPt:['Corrida','Velocidade','Tênis','Correr','Pista'],lv:1},
-    {w:'Bake',pt:'Assar',no:['Oven','Cake','Bread','Kitchen','Heat'],noPt:['Forno','Bolo','Pão','Cozinha','Calor'],lv:1},
-    {w:'Dive',pt:'Mergulhar',no:['Water','Pool','Ocean','Jump','Swim'],noPt:['Água','Piscina','Mar','Pular','Nadar'],lv:1},
-    {w:'Camp',pt:'Acampar',no:['Tent','Forest','Fire','Nature','Sleep'],noPt:['Barraca','Floresta','Fogo','Natureza','Dormir'],lv:1},
-    {w:'Cook',pt:'Cozinhar',no:['Kitchen','Food','Pan','Chef','Recipe'],noPt:['Cozinha','Comida','Panela','Chef','Receita'],lv:1},
-    {w:'Hide',pt:'Esconder',no:['Seek','Secret','Behind','Find','Cover'],noPt:['Procurar','Segredo','Atrás','Achar','Cobrir'],lv:1},
-    {w:'Celebrate Toast',pt:'Fazer um Brinde',no:['Glasses','Cheers','Champagne','Drink','Party'],noPt:['Taças','Saúde','Champanhe','Beber','Festa'],lv:1},
-    {w:'Investigate',pt:'Investigar',no:['Detective','Clues','Mystery','Search','Solve'],noPt:['Detetive','Pistas','Mistério','Procurar','Resolver'],lv:1}
   ]},
   {id:'countries',name:'Countries',namePt:'Países',def:true,words:[
     {w:'Brazil',pt:'Brasil',no:['Samba','Soccer','Rio','Amazon','Carnival'],noPt:['Samba','Futebol','Rio','Amazônia','Carnaval'],lv:1},
@@ -942,12 +1037,11 @@ const I18N={
     teamN:(i)=>`Team ${i}`,
     playersPh:'Players separated by commas (e.g. Ana, Bruno, Carla)',
     hintTeams:'Separate player names with a comma so the game automatically rotates who describes the word each round.',
-    lblHostPlay:'🙋 Your name (if you are also playing)',
-    hostPlayPh:'Leave blank if only hosting (e.g. Patrícia)',
-    hintHostPlay:"Hides the secret card on your screen when it is your own team's turn and a teammate is explaining!",
-    hostHidden:'Your team is guessing!',
-    hostHiddenSub:'Card hidden on your screen so you can guess with your team.',
-    hostPeek:'👁️ Reveal card (emergency)',
+    lblHostPlay:'🙋 Your name (optional — if you are also playing)',
+    hostNamePh:'Leave blank if you are only hosting',
+    hintHostPlay:'Hides the secret card on your screen when your own team is guessing so you get zero spoilers!',
+    hostHide:'Your team is guessing!',
+    hostHideSub:'Card hidden on your screen so you can guess without spoilers',
     hRules:'⚙️ 4. Match rules',
     lblDiff:'Difficulty (forbidden words per card)',
     diffOpts:[['easy','Easy · 2 forbidden words'],['med','Medium · 3 forbidden words'],['hard','Hard · 5 forbidden words (All)']],
@@ -984,7 +1078,7 @@ const I18N={
       <div class="demo-wrap">
         <div class="demo-lbl">Example of what appears on the clue-giver's screen</div>
         <div class="demo-card">
-          <div class="demo-top"><div class="dtag">General &amp; Everyday</div><div class="dword">BEACH</div></div>
+          <div class="demo-top"><div class="dtag">Places &amp; General</div><div class="dword">BEACH</div></div>
           <div class="demo-no"><ul><li>Sand</li><li>Sea</li><li>Sun</li></ul></div>
         </div>
         <div class="demo-acts">
@@ -1013,7 +1107,7 @@ const I18N={
     tie:'Tie!',
     defaultTeams:['Blue Team','Green Team','Orange Team','Purple Team','Pink Team','Teal Team'],
     defaultPlayers:['','','','','',''],
-    cats:{mpcc:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',general:'General & Everyday',food:'Food & Drinks',xmas:'Christmas & Holidays',office:'Office & Corporate',fun:'Culture, Movies & Fun',act:'Verbs & Actions',countries:'Countries'},
+    cats:{mpcc:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',objects:'Objects & Appliances',animals:'Animals',general:'Places & General',food:'Food & Drinks',xmas:'Christmas & Holidays',office:'Office & Corporate',fun:'Actions, Culture & Fun',countries:'Countries'},
     promptNewList:'New category name:',
     confirmReset:'Restore the original word lists?',
     errMinPlayers:'⚠️ At least 2 teams with 2 players in each are required to start the game!'
@@ -1072,12 +1166,11 @@ const I18N={
     teamN:(i)=>`Time ${i}`,
     playersPh:'Jogadores separados por vírgula (ex.: Ana, Bruno, Carla)',
     hintTeams:'Separe os nomes por vírgula para o jogo alternar automaticamente quem explica a palavra em cada rodada.',
-    lblHostPlay:'🙋 Seu nome (se você também for jogar)',
-    hostPlayPh:'Deixe em branco se for apenas organizar (ex.: Patrícia)',
-    hintHostPlay:'Oculta a carta secreta na sua tela quando for a vez do seu próprio time e outra pessoa estiver explicando!',
-    hostHidden:'Seu time está tentando adivinhar!',
-    hostHiddenSub:'Carta oculta na sua tela para você adivinhar junto com o seu time sem spoiler.',
-    hostPeek:'👁️ Revelar carta (emergência)',
+    lblHostPlay:'🙋 Seu nome (opcional — se você também for jogar)',
+    hostNamePh:'Deixe vazio se for apenas organizar',
+    hintHostPlay:'Oculta a carta secreta na sua tela quando for a vez do seu próprio time adivinhar, sem spoiler!',
+    hostHide:'Seu time está adivinhando!',
+    hostHideSub:'Carta oculta na sua tela para você poder adivinhar sem spoiler',
     hRules:'⚙️ 4. Regras da partida',
     lblDiff:'Dificuldade (palavras proibidas por carta)',
     diffOpts:[['easy','Fácil · 2 palavras proibidas'],['med','Médio · 3 palavras proibidas'],['hard','Difícil · 5 palavras proibidas (Todas)']],
@@ -1114,7 +1207,7 @@ const I18N={
       <div class="demo-wrap">
         <div class="demo-lbl">Exemplo do cartão que aparece para quem explica</div>
         <div class="demo-card">
-          <div class="demo-top"><div class="dtag">Geral &amp; Dia a Dia</div><div class="dword">PRAIA</div></div>
+          <div class="demo-top"><div class="dtag">Lugares &amp; Geral</div><div class="dword">PRAIA</div></div>
           <div class="demo-no"><ul><li>Areia</li><li>Mar</li><li>Sol</li></ul></div>
         </div>
         <div class="demo-acts">
@@ -1143,7 +1236,7 @@ const I18N={
     tie:'Empate!',
     defaultTeams:['Time Azul','Time Verde','Time Laranja','Time Roxo','Time Rosa','Time Turquesa'],
     defaultPlayers:['','','','','',''],
-    cats:{mpcc:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',general:'Geral & Dia a Dia',food:'Comidas & Bebidas',xmas:'Natal & Festas',office:'Escritório & Corporativo',fun:'Cultura, Filmes & Diversão',act:'Verbos & Ações',countries:'Países'},
+    cats:{mpcc:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',objects:'Objetos & Eletrodomésticos',animals:'Animais',general:'Lugares & Geral',food:'Comidas & Bebidas',xmas:'Natal & Festas',office:'Escritório & Corporativo',fun:'Ações, Cultura & Diversão',countries:'Países'},
     promptNewList:'Nome da nova categoria:',
     confirmReset:'Restaurar as listas originais de palavras?',
     errMinPlayers:'⚠️ É necessário ter pelo menos 2 times com 2 pessoas em cada para começar!'
@@ -1193,11 +1286,10 @@ function setLang(l){
   $('#btnShuffle').textContent=t('shuffle');
   $('#hintTeams').textContent=t('hintTeams');
   $('#lblHostPlay').textContent=t('lblHostPlay');
-  $('#hostPlayerName').placeholder=t('hostPlayPh');
+  $('#hostNameInp').placeholder=t('hostNamePh');
   $('#hintHostPlay').textContent=t('hintHostPlay');
-  $('#lblHostHidden').textContent=t('hostHidden');
-  $('#lblHostHiddenSub').textContent=t('hostHiddenSub');
-  $('#btnHostPeek').textContent=t('hostPeek');
+  $('#lblHostHide').textContent=t('hostHide');
+  $('#lblHostHideSub').textContent=t('hostHideSub');
   $('#hRules').textContent=t('hRules');
   $('#lblDiff').textContent=t('lblDiff');
   $('#lblSec').textContent=t('lblSec');
@@ -1262,19 +1354,47 @@ function setLang(l){
       $('#pauseBtn').textContent=G.paused?t('resume'):t('pause');
       $('#turnMeta').innerHTML=t('turnMeta')(G.teams[G.ti].n,G.ex||t('someone'));
       showCard();
+      syncHostVeils();
     }
     if($('#sum').classList.contains('on')){
-      const cur=G.teams[G.ti];
-      $('#sumSub').textContent=t('sumSub')(cur.n,G.ex||t('someone'),G.tp);
+      const prevTi=(G.ti-1+G.teams.length)%G.teams.length;
+      const prevTeam=G.teams[prevTi]||G.teams[G.ti];
+      $('#sumSub').textContent=t('sumSub')(prevTeam.n,G.ex||t('someone'),G.tp);
     }
     if($('#win').classList.contains('on'))finishGame();
     pub();
   }
 }
 
-const KEY_WORDS='mpcc_xmas_words_v5';
-const KEY_STATE='mpcc_xmas_state_v5';
+const KEY_WORDS='mpcc_xmas_words_v6';
+const KEY_STATE='mpcc_xmas_state_v6';
+const KEY_USED='mpcc_xmas_used_v1';
 const $=s=>document.querySelector(s);
+
+let usedOrder=[];
+try{usedOrder=JSON.parse(localStorage.getItem(KEY_USED)||'[]')}catch(e){}
+function cardKey(c){return (c.cat||'')+'::'+(c.w||'')}
+function markUsed(c){
+  if(!c)return;
+  const k=cardKey(c);
+  usedOrder=usedOrder.filter(x=>x!==k);
+  usedOrder.push(k);
+  if(usedOrder.length>800)usedOrder=usedOrder.slice(-800);
+  try{localStorage.setItem(KEY_USED,JSON.stringify(usedOrder))}catch(e){}
+}
+function orderDeckAntiRepeat(cards){
+  const idxMap=new Map();
+  usedOrder.forEach((k,i)=>idxMap.set(k,i));
+  const fresh=[],seen=[];
+  cards.forEach(c=>{
+    const pos=idxMap.get(cardKey(c));
+    if(pos===undefined)fresh.push(c);
+    else seen.push({c,pos});
+  });
+  shuffle(fresh);
+  seen.sort((a,b)=>a.pos-b.pos);
+  return [...fresh,...seen.map(x=>x.c)];
+}
 
 let customWords=null;
 try{customWords=JSON.parse(localStorage.getItem(KEY_WORDS)||'null')}catch(e){}
@@ -1301,7 +1421,8 @@ let S={
     {n:'Blue Team',p:[]},
     {n:'Green Team',p:[]}
   ],
-  diff:'med',sec:60,skip:2,goal:15,hostName:''
+  hostName:'',
+  diff:'med',sec:60,skip:2,goal:15
 };
 try{
   const saved=JSON.parse(localStorage.getItem(KEY_STATE)||'null');
@@ -1323,7 +1444,6 @@ const QP=new URLSearchParams(location.search);
 const RAW_VIEW=QP.get('view');
 const ROLE=QP.get('role');
 const HAS_ROOM=QP.has('room');
-// Safe URL routing: if someone opens a shared ?room=XXXX link without &role=host or &view=tv, default safely to player!
 const VIEW=RAW_VIEW||(HAS_ROOM&&ROLE!=='host'?'player':'host');
 const HOST=VIEW==='host';
 const ROOM=(QP.get('room')||Math.random().toString(36).slice(2,8)).toUpperCase();
@@ -1665,7 +1785,11 @@ function setTeamCount(n){
 
 function renderTeams(){
   $('#teamCount').value=S.teams.length;
-  if($('#hostPlayerName'))$('#hostPlayerName').value=S.hostName||'';
+  const hInp=$('#hostNameInp');
+  if(hInp){
+    hInp.value=S.hostName||'';
+    hInp.oninput=e=>{S.hostName=e.target.value;save()};
+  }
   const box=$('#teamsBox');box.innerHTML='';
   S.teams.forEach((tm,i)=>{
     const div=document.createElement('div');
@@ -1702,25 +1826,23 @@ function drawTeams(){
 }
 
 /* ===== GAMEPLAY STATE ===== */
-let G=null,tickId=null,hostPeeked=false;
+let G=null,tickId=null;
 
-function shouldHideForHost(){
-  if(!HOST||!G||hostPeeked)return false;
-  const hn=normNm(S.hostName);
+function isHostGuessingTurn(){
+  if(!G)return false;
+  const hn=normNm((G.hostName!==undefined?G.hostName:S.hostName)||'');
   if(!hn)return false;
   const cur=G.teams[G.ti];
-  const onMyTeam=cur&&cur.p&&cur.p.some(p=>normNm(p)===hn);
-  const amEx=normNm(G.ex)===hn;
-  return Boolean(onMyTeam&&!amEx);
+  if(!cur||!cur.p)return false;
+  const inCurTeam=cur.p.some(p=>normNm(p)===hn);
+  const isExplainer=normNm(G.ex)===hn;
+  return inCurTeam&&!isExplainer;
 }
-function hostPeekCard(){
-  hostPeeked=true;
-  updateHostVeil();
-}
-function updateHostVeil(){
-  const hv=$('#hostHideVeil');
-  if(!hv)return;
-  hv.classList.toggle('on',shouldHideForHost());
+function syncHostVeils(){
+  if(!G)return;
+  const hide=isHostGuessingTurn();
+  $('#pauseVeil').classList.toggle('on',!!G.paused);
+  $('#hostHideVeil').classList.toggle('on',!G.paused&&hide);
 }
 
 function startGame(){
@@ -1744,13 +1866,13 @@ function startGame(){
   S.sec=+$('#turnSec').value;
   S.skip=+$('#maxSkips').value;
   S.goal=+$('#winPts').value;
-  if($('#hostPlayerName'))S.hostName=$('#hostPlayerName').value.trim();
+  S.hostName=($('#hostNameInp')&&$('#hostNameInp').value||'').trim();
   save();
 
   const cats=getCats().filter(c=>S.activeCats.includes(c.id));
-  let deck=cats.flatMap(c=>c.words.map(w=>({...w,cat:c.id})));
-  if(!deck.length)deck=DEFAULT_CATS[0].words.map(w=>({...w,cat:DEFAULT_CATS[0].id}));
-  shuffle(deck);
+  let raw=cats.flatMap(c=>c.words.map(w=>({...w,cat:c.id})));
+  if(!raw.length)raw=DEFAULT_CATS[0].words.map(w=>({...w,cat:DEFAULT_CATS[0].id}));
+  const deck=orderDeckAntiRepeat(raw);
 
   G={
     teams:S.teams.map((tm,i)=>({
@@ -1760,6 +1882,7 @@ function startGame(){
       sc:0,
       pi:0
     })),
+    hostName:S.hostName,
     deck,idx:0,ti:0,turn:0,
     diff:S.diff,sec:S.sec,skip:S.skip,goal:S.goal,
     rem:S.sec,sk:0,tp:0,hist:[],paused:false,ex:'',endAt:0
@@ -1785,7 +1908,6 @@ function renderSb(el,teams,activeIdx){
 
 function prepareTurn(keepPlayer){
   clearInterval(tickId);
-  hostPeeked=false;
   const cur=G.teams[G.ti];
   if(!keepPlayer){
     G.ex=cur.p.length?cur.p[cur.pi%cur.p.length]:t('someone');
@@ -1808,25 +1930,29 @@ function nextPerson(){
   prepareTurn();
 }
 
+function startTurnTicker(){
+  clearInterval(tickId);
+  tickId=setInterval(()=>{
+    if(!G||G.paused)return;
+    G.rem=Math.max(0,Math.ceil((G.endAt-Date.now())/1000));
+    updateTimerUI();
+    if(G.rem<=10&&G.rem>0)beep('tick');
+    if(G.rem<=0)endTurn();
+  },250);
+}
+
 function beginTurn(){
-  G.rem=G.sec;G.sk=0;G.tp=0;G.hist=[];G.paused=false;hostPeeked=false;
+  G.rem=G.sec;G.sk=0;G.tp=0;G.hist=[];G.paused=false;
   G.endAt=Date.now()+G.sec*1000;
-  $('#pauseVeil').classList.remove('on');
   $('#pauseBtn').textContent=t('pause');
   renderSb($('#sbPlay'),G.teams,G.ti);
   $('#turnMeta').innerHTML=t('turnMeta')(esc(G.teams[G.ti].n),esc(G.ex));
   updateSkipBtn();
   updateTimerUI();
   showCard();
+  syncHostVeils();
   show('play');
-  clearInterval(tickId);
-  tickId=setInterval(()=>{
-    if(G.paused)return;
-    G.rem=Math.max(0,Math.ceil((G.endAt-Date.now())/1000));
-    updateTimerUI();
-    if(G.rem<=10&&G.rem>0)beep('tick');
-    if(G.rem<=0)endTurn();
-  },250);
+  startTurnTicker();
 }
 
 function updateTimerUI(){
@@ -1835,14 +1961,13 @@ function updateTimerUI(){
 }
 
 function showCard(){
-  if(G.idx>=G.deck.length){shuffle(G.deck);G.idx=0}
+  if(G.idx>=G.deck.length){G.deck=orderDeckAntiRepeat(G.deck);G.idx=0}
   const c=G.deck[G.idx];
   const ct=cardText(c);
   const catObj=getCats().find(x=>x.id===c.cat);
   $('#cardCat').textContent=t('cats')[c.cat]||(catObj&&catObj.name)||c.cat;
   $('#cardWord').textContent=ct.w;
   $('#cardNo').innerHTML=ct.no.map(w=>`<li>${esc(w)}</li>`).join('');
-  updateHostVeil();
 }
 
 function mark(type){
@@ -1850,12 +1975,12 @@ function mark(type){
   const c=G.deck[G.idx];
   const ct=cardText(c);
   if(type==='ok'){
-    G.teams[G.ti].sc+=1;G.tp+=1;G.hist.push({w:ct.w,res:'ok'});beep('ok');
+    G.teams[G.ti].sc+=1;G.tp+=1;G.hist.push({w:ct.w,res:'ok'});markUsed(c);beep('ok');
   }else if(type==='tabu'){
-    G.teams[G.ti].sc-=1;G.tp-=1;G.hist.push({w:ct.w,res:'tabu'});beep('tabu');
+    G.teams[G.ti].sc-=1;G.tp-=1;G.hist.push({w:ct.w,res:'tabu'});markUsed(c);beep('tabu');
   }else if(type==='skip'){
     if(G.skip<99&&G.sk>=G.skip)return;
-    G.sk+=1;G.hist.push({w:ct.w,res:'skip'});beep('skip');
+    G.sk+=1;G.hist.push({w:ct.w,res:'skip'});markUsed(c);beep('skip');
     updateSkipBtn();
   }
   G.idx+=1;
@@ -1873,7 +1998,7 @@ function updateSkipBtn(){
 function togglePause(){
   G.paused=!G.paused;
   if(!G.paused)G.endAt=Date.now()+G.rem*1000;
-  $('#pauseVeil').classList.toggle('on',G.paused);
+  syncHostVeils();
   $('#pauseBtn').textContent=G.paused?t('resume'):t('pause');
   pub();
 }
@@ -1913,12 +2038,14 @@ function endTurn(){
   const cur=G.teams[G.ti];
   if(cur.p.length)cur.pi=(cur.pi+1)%cur.p.length;
 
-  // Discard/reshuffle the unplayed card from the expired turn so the next team gets a fresh random card
+  // Discard/reshuffle the unplayed card from the expired turn so the next team gets a fresh random card without repeating used ones
   if(G.deck&&G.deck.length>1){
     const unplayed=G.deck[G.idx];
     const rest=G.deck.filter((_,i)=>i!==G.idx);
-    shuffle(rest);
-    if(unplayed)rest.push(unplayed);
+    if(unplayed){
+      markUsed(unplayed);
+      rest.push(unplayed);
+    }
     G.deck=rest;
     G.idx=0;
   }
@@ -1957,6 +2084,7 @@ function finishGame(){
 function resetToSetup(){
   clearInterval(tickId);
   G=null;
+  lastRemoteKey='';
   show('setup');
 }
 
@@ -2270,9 +2398,14 @@ if(HOST){
         updateSkipBtn();
         updateTimerUI();
         showCard();
+        syncHostVeils();
         show('play');
+        startTurnTicker();
       }else if(snap.ph==='sum'){
+        const prevTi=(G.ti-1+G.teams.length)%G.teams.length;
+        const prevTeam=G.teams[prevTi]||G.teams[G.ti];
         renderSb($('#sbSum'),G.teams,G.ti);
+        $('#sumSub').textContent=t('sumSub')(prevTeam.n,G.ex||t('someone'),G.tp||0);
         renderTurnLog();
         show('sum');
       }else if(snap.ph==='win'){
