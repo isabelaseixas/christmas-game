@@ -155,6 +155,8 @@
   /* Summary & Winner */
   .log{max-height:250px;overflow:auto;display:grid;gap:7px;margin:14px 0}
   .log-row{display:flex;align-items:center;justify-content:space-between;background:#f7fbff;border:1.5px solid #d5e4f0;padding:9px 13px;border-radius:10px;font-size:14px}
+  .log-row.editable{cursor:pointer;transition:.14s border-color,.14s background}
+  .log-row.editable:hover{border-color:var(--accent);background:#eef7fe}
   .pill{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px}
   .p-ok{background:#e3f5dd;color:#2f6617}
   .p-no{background:#fde5e5;color:#991b1b}
@@ -201,6 +203,11 @@
   .pill-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#4ea32a}
   .peers-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .peer-chip{background:#e3f5fd;border:1px solid #9bdaf5;color:#005d85;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+  .quick-chip{background:#f0f7fd;border:1.5px solid #b5dcf2;color:#0d436b;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer;font-family:inherit}
+  .quick-chip:hover{background:#dff1fc;border-color:#00a0dd}
+  .net-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+  .net-ok{background:#e3f5dd;color:#2f6617;border:1px solid #b6e0a8}
+  .net-wait{background:#fff6de;color:#7a4d06;border:1px solid #f0cf80}
 
   /* Remote player & TV display views */
   .join-box{max-width:440px;margin:0 auto;text-align:center}
@@ -227,7 +234,7 @@
 <div class="wrap">
   <header>
     <div class="top-actions">
-      <div class="lang-switch" role="group" aria-label="Language">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
         <button type="button" class="lang-btn" id="btnEn" onclick="setLang('en')">🇺🇸 EN</button>
         <button type="button" class="lang-btn" id="btnPt" onclick="setLang('pt')">🇧🇷 PT</button>
       </div>
@@ -428,6 +435,7 @@
     <div class="panel">
       <h2 id="sumTitle">⏱️ Time's up!</h2>
       <p style="color:var(--muted);margin-top:-6px" id="sumSub"></p>
+      <div class="hint" id="sumEditHint" style="margin-bottom:6px"></div>
       <div class="log" id="turnLog"></div>
       <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px">
         <button class="btn btn-ghost" id="btnFinishNow" onclick="finishGame()">🏆 End match now</button>
@@ -803,9 +811,13 @@ const I18N={
     joinSub:'Enter your name to join the room. The host will place you on a team, and your secret card will pop up here automatically when it is your turn!',
     yourName:'Your name',
     yourNamePh:'e.g. Ana Silva',
+    quickPick:'Or tap your name if already listed:',
     joinBtn:'Join game',
     waitingHost:'Waiting for the host to start the round…',
     connectedAs:'Connected as',
+    netOk:'🟢 Connected',
+    netWait:'🟡 Connecting…',
+    reconnectBtn:'↻ Sync',
     youDescribe:'🎤 YOUR TURN TO DESCRIBE!',
     guess:(t)=>`🎯 Guess the word for ${t}!`,
     specMsg:(t)=>`👀 Watching ${t}'s turn`,
@@ -849,6 +861,7 @@ const I18N={
     ok:'✅ Got it!',subOk:'Team guessed it (+1 pt)',
     timesUp:"⏱️ Time's up!",
     sumSub:(team,exp,pts)=>`${team} · Clue-giver: ${exp} · Turn score: ${pts>=0?'+':''}${pts} pt(s)`,
+    sumEditHint:'💡 Tip: Tap any card below to fix an accidental click before advancing.',
     noCards:'No cards played on this turn.',
     endMatch:'🏆 End match now',
     nextTeam:'Next team ➡️',
@@ -915,9 +928,13 @@ const I18N={
     joinSub:'Digite seu nome para entrar na sala. A organizadora vai te colocar em um time, e sua carta secreta aparece aqui automaticamente na sua vez!',
     yourName:'Seu nome',
     yourNamePh:'Ex.: Ana Silva',
+    quickPick:'Ou toque no seu nome se já estiver na lista:',
     joinBtn:'Entrar no jogo',
     waitingHost:'Aguardando a organizadora iniciar a rodada…',
     connectedAs:'Conectado(a) como',
+    netOk:'🟢 Conectado',
+    netWait:'🟡 Conectando…',
+    reconnectBtn:'↻ Sincronizar',
     youDescribe:'🎤 SUA VEZ DE EXPLICAR!',
     guess:(t)=>`🎯 Adivinhe a palavra do ${t}!`,
     specMsg:(t)=>`👀 Acompanhando a vez de ${t}`,
@@ -961,6 +978,7 @@ const I18N={
     ok:'✅ Acertou!',subOk:'Time acertou (+1 pt)',
     timesUp:'⏱️ Tempo esgotado!',
     sumSub:(team,exp,pts)=>`${team} · Explicando: ${exp} · Saldo da rodada: ${pts>=0?'+':''}${pts} pt(s)`,
+    sumEditHint:'💡 Dica: Toque em qualquer carta abaixo para corrigir um clique acidental antes de avançar.',
     noCards:'Nenhuma carta jogada nesta rodada.',
     endMatch:'🏆 Encerrar jogo agora',
     nextTeam:'Próximo time ➡️',
@@ -1011,10 +1029,11 @@ const I18N={
 let LANG='en';
 function t(k){return I18N[LANG][k]}
 function diffLimit(d){return d==='easy'?2:(d==='hard'?5:3)}
-function cardText(c){
-  const curDiff=(G&&G.diff)||(S&&S.diff)||'med';
+function cardText(c,forceLang){
+  const curDiff=(G&&G.diff)||(ST&&ST.diff)||(S&&S.diff)||'med';
   const lim=diffLimit(curDiff);
-  const usePt=LANG==='pt'&&c.pt;
+  const activeLang=forceLang||LANG;
+  const usePt=activeLang==='pt'&&c.pt;
   const w=usePt?c.pt:c.w;
   const arr=(usePt&&c.noPt&&c.noPt.length)?c.noPt:(c.no||[]);
   return {w,no:arr.slice(0,lim)};
@@ -1068,6 +1087,7 @@ function setLang(l){
   $('#lblOk').textContent=t('ok');
   $('#subOk').textContent=t('subOk');
   $('#sumTitle').textContent=t('timesUp');
+  $('#sumEditHint').textContent=t('sumEditHint');
   $('#btnFinishNow').textContent=t('endMatch');
   $('#btnNextTeam').textContent=t('nextTeam');
   $('#lblChampion').textContent=t('champion');
@@ -1102,7 +1122,7 @@ function setLang(l){
   S.teams.forEach((tm,i)=>{if(prevDefault.includes(tm.n))tm.n=t('defaultTeams')[i]||tm.n});
   renderCats();renderTeams();
   if($('#editModal').classList.contains('on')){openEditor()}
-  if(!HOST){renderRemote()}
+  if(!HOST){lastRemoteKey='';renderRemote()}
   else if(G){
     renderSb($('#sbReady'),G.teams,G.ti);
     renderSb($('#sbPlay'),G.teams,G.ti);
@@ -1118,6 +1138,7 @@ function setLang(l){
       $('#sumSub').textContent=t('sumSub')(cur.n,G.ex||t('someone'),G.tp);
     }
     if($('#win').classList.contains('on'))finishGame();
+    pub();
   }
 }
 
@@ -1169,7 +1190,11 @@ function save(){try{localStorage.setItem(KEY_STATE,JSON.stringify(S))}catch(e){}
 
 /* ===== MULTIPLAYER ROOM SYNC (WebRTC PeerJS + Local BroadcastChannel) ===== */
 const QP=new URLSearchParams(location.search);
-const VIEW=QP.get('view')||'host';
+const RAW_VIEW=QP.get('view');
+const ROLE=QP.get('role');
+const HAS_ROOM=QP.has('room');
+// Safe URL routing: if someone opens a shared ?room=XXXX link without &role=host or &view=tv, default safely to player!
+const VIEW=RAW_VIEW||(HAS_ROOM&&ROLE!=='host'?'player':'host');
 const HOST=VIEW==='host';
 const ROOM=(QP.get('room')||Math.random().toString(36).slice(2,8)).toUpperCase();
 const PEER_PREFIX='mpcc-xmas-2026-';
@@ -1185,6 +1210,8 @@ let peer=null;
 const conns=new Map();
 let hostConn=null;
 let lastState=null;
+let netConnected=false;
+let clockOffset=0;
 const peersMap=new Map();
 const bc=('BroadcastChannel' in window)?new BroadcastChannel('xmas_'+ROOM):null;
 
@@ -1192,7 +1219,8 @@ function roomUrl(v){
   const u=new URL(location.href);
   u.search='';
   u.searchParams.set('room',ROOM);
-  if(v!=='host')u.searchParams.set('view',v);
+  if(v==='host')u.searchParams.set('role','host');
+  else u.searchParams.set('view',v);
   return u.toString();
 }
 function copyLink(id,btn){
@@ -1222,12 +1250,21 @@ function sendNetMsg(msg){
   if(bc)try{bc.postMessage(msg)}catch(e){}
   if(hostConn&&hostConn.open)try{hostConn.send(msg)}catch(e){}
 }
+function saveHostSnapshot(){
+  if(!HOST)return;
+  try{
+    if(!G){sessionStorage.removeItem('xmas_host_g_'+ROOM);return}
+    const ph=$('#win').classList.contains('on')?'win':$('#sum').classList.contains('on')?'sum':$('#play').classList.contains('on')?'play':$('#ready').classList.contains('on')?'ready':'setup';
+    sessionStorage.setItem('xmas_host_g_'+ROOM,JSON.stringify({ph,G}));
+  }catch(e){}
+}
 function pub(){
   if(!HOST)return;
+  saveHostSnapshot();
   const ph=$('#win').classList.contains('on')?'win':$('#sum').classList.contains('on')?'sum':$('#play').classList.contains('on')?'play':$('#ready').classList.contains('on')?'ready':'setup';
   const skLeft=G?(G.skip>=99?99:Math.max(0,G.skip-G.sk)):S.skip;
-  const d=G?{v:1,ts:Date.now(),ph,teams:G.teams.map(x=>({n:x.n,sc:x.sc,p:x.p})),ti:G.ti,turn:G.turn,idx:G.idx,goal:G.goal||15,diff:G.diff||'med',ex:G.ex,rem:G.rem,paused:G.paused,endAt:G.endAt,skLeft,card:ph==='play'?(G.deck[G.idx]||null):null,last:G.hist[G.hist.length-1]||null,tp:G.tp}
-    :{v:1,ts:Date.now(),ph:'setup',teams:S.teams.map(x=>({n:x.n,sc:0,p:x.p})),ti:0,turn:0,idx:0,goal:S.goal||15,diff:S.diff||'med',ex:'',rem:S.sec,paused:false,endAt:0,skLeft:S.skip,card:null,last:null,tp:0};
+  const d=G?{v:1,ts:Date.now(),lang:LANG,ph,teams:G.teams.map(x=>({n:x.n,sc:x.sc,p:x.p})),ti:G.ti,turn:G.turn,idx:G.idx,goal:G.goal||15,diff:G.diff||'med',ex:G.ex,rem:G.rem,paused:G.paused,endAt:G.endAt,skLeft,card:ph==='play'?(G.deck[G.idx]||null):null,last:G.hist[G.hist.length-1]||null,tp:G.tp}
+    :{v:1,ts:Date.now(),lang:LANG,ph:'setup',teams:S.teams.map(x=>({n:x.n,sc:0,p:x.p})),ti:0,turn:0,idx:0,goal:S.goal||15,diff:S.diff||'med',ex:'',rem:S.sec,paused:false,endAt:0,skLeft:S.skip,card:null,last:null,tp:0};
   sendStatePacket(d);
 }
 function pingHost(){
@@ -1253,13 +1290,17 @@ function onNetMsg(msg,fromPeer){
       mark(msg.act);
     }
   }else if(msg.t==='state'&&msg.d){
+    if(msg.d.ts)clockOffset=msg.d.ts-Date.now();
+    netConnected=true;
     ST=msg.d;
+    if(ST.lang&&ST.lang!==LANG)setLang(ST.lang);
     renderRemote();
   }
 }
 function initPeer(){
   if(!window.Peer)return;
   try{
+    if(peer&&!peer.destroyed)try{peer.destroy()}catch(e){}
     peer=HOST?new Peer(PEER_PREFIX+ROOM):new Peer();
     peer.on('open',()=>{
       if(HOST){
@@ -1281,19 +1322,35 @@ function initPeer(){
         });
       });
     }
-    peer.on('error',()=>{});
+    peer.on('error',()=>{netConnected=false;if(!HOST)renderRemote()});
   }catch(e){}
 }
 function connectHost(){
   if(!peer||peer.destroyed)return;
   try{
     hostConn=peer.connect(PEER_PREFIX+ROOM,{reliable:true});
-    hostConn.on('open',()=>pingHost());
+    hostConn.on('open',()=>{netConnected=true;pingHost();renderRemote()});
     hostConn.on('data',d=>onNetMsg(d));
-    hostConn.on('close',()=>setTimeout(connectHost,2500));
+    hostConn.on('close',()=>{netConnected=false;renderRemote();setTimeout(connectHost,2500)});
   }catch(e){}
 }
 if(bc)bc.onmessage=e=>onNetMsg(e.data);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&!HOST){
+    if(!peer||peer.destroyed)initPeer();
+    else if(!hostConn||!hostConn.open)connectHost();
+    else pingHost();
+    reqWakeLock();
+  }
+});
+
+/* Keep mobile screens awake during live party play */
+let wakeLock=null;
+async function reqWakeLock(){
+  try{if('wakeLock' in navigator&&!wakeLock)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}
+}
+document.addEventListener('pointerdown',()=>{if(!HOST)reqWakeLock()},{passive:true});
+
 function getPeers(){
   const now=Date.now();
   for(const [k,v] of peersMap.entries()){if(now-v.ts>=10000)peersMap.delete(k)}
@@ -1514,7 +1571,7 @@ function startGame(){
 
 function renderSb(el,teams,activeIdx){
   el.innerHTML=teams.map((tm,i)=>`
-    <div class="sb-item${i===activeIdx?' turn':''}">
+    <div class="sb-item${i===activeIdx?' turn':''}" title="${esc((tm.p||[]).join(', '))}">
       <div class="sb-name"><span class="dot" style="background:${tm.c||COLORS[i%COLORS.length]}"></span>${esc(tm.n)}</div>
       <div class="sb-pts">${tm.sc}</div>
     </div>`).join('');
@@ -1619,6 +1676,32 @@ function mark(act){
   showCard();
 }
 
+function renderTurnLog(){
+  const cur=G.teams[G.ti];
+  $('#sumSub').textContent=t('sumSub')(cur.n,G.ex,G.tp);
+  $('#sumEditHint').textContent=G.hist.length?t('sumEditHint'):'';
+  $('#turnLog').innerHTML=G.hist.length?G.hist.map((h,idx)=>`
+    <div class="log-row editable" onclick="cycleHist(${idx})" title="Click to adjust">
+      <strong>${esc(h.w)}</strong>
+      <span class="pill ${h.a==='ok'?'p-ok':h.a==='no'?'p-no':'p-sk'}">
+        ${h.a==='ok'?'✅ +1 pt':h.a==='no'?'🚫 −1 pt':'⏭️ Skip'}
+      </span>
+    </div>`).join(''):`<div class="hint">${esc(t('noCards'))}</div>`;
+}
+function cycleHist(idx){
+  if(!G||!G.hist[idx])return;
+  const h=G.hist[idx];
+  const cur=G.teams[G.ti];
+  const oldVal=h.a==='ok'?1:(h.a==='no'?-1:0);
+  h.a=h.a==='ok'?'no':(h.a==='no'?'sk':'ok');
+  const newVal=h.a==='ok'?1:(h.a==='no'?-1:0);
+  const diff=newVal-oldVal;
+  cur.sc=Math.max(0,cur.sc+diff);
+  G.tp+=diff;
+  renderSb($('#sbSum'),G.teams,G.ti);
+  renderTurnLog();
+  pub();
+}
 function endTurn(fromTimeout){
   clearInterval(tick);
   if(!fromTimeout&&G.deck[G.idx])G.idx++;
@@ -1630,14 +1713,7 @@ function endTurn(fromTimeout){
   if(doneRound&&top>=G.goal){finishGame();return}
 
   renderSb($('#sbSum'),G.teams,G.ti);
-  $('#sumSub').textContent=t('sumSub')(cur.n,G.ex,G.tp);
-  $('#turnLog').innerHTML=G.hist.length?G.hist.map(h=>`
-    <div class="log-row">
-      <strong>${esc(h.w)}</strong>
-      <span class="pill ${h.a==='ok'?'p-ok':h.a==='no'?'p-no':'p-sk'}">
-        ${h.a==='ok'?'✅ +1 pt':h.a==='no'?'🚫 −1 pt':'⏭️ Skip'}
-      </span>
-    </div>`).join(''):`<div class="hint">${esc(t('noCards'))}</div>`;
+  renderTurnLog();
   show('sum');
 }
 
@@ -1717,6 +1793,10 @@ function resetWords(){
 
 /* ===== REMOTE VIEWS (PUBLIC PLAYER & RESTRICTED TV DISPLAY) ===== */
 let ST=null,lastRemoteKey='';
+function remoteRem(){
+  if(!ST)return 0;
+  return ST.ph==='play'&&!ST.paused&&ST.endAt?Math.max(0,Math.ceil((ST.endAt-(Date.now()+clockOffset))/1000)):ST.rem;
+}
 function renderRemote(){
   if(HOST)return;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
@@ -1729,7 +1809,7 @@ function renderTv(box){
     box.innerHTML=`<div class="panel tv-stage"><div style="font-size:48px">🎄</div><h2>${esc(t('tvHeader'))}</h2><p class="sub" style="color:var(--muted)">${esc(t('tvWaiting'))}</p></div>`;
     return;
   }
-  const rem=ST.ph==='play'&&!ST.paused&&ST.endAt?Math.max(0,Math.ceil((ST.endAt-Date.now())/1000)):ST.rem;
+  const rem=remoteRem();
   const cur=ST.teams[ST.ti]||{n:''};
   let body='';
   if(ST.ph==='setup'){
@@ -1753,21 +1833,32 @@ function renderTv(box){
 }
 
 function renderPlayer(box){
+  const roster=ST&&ST.teams?ST.teams.flatMap(tm=>tm.p||[]).filter(Boolean):[];
   if(!ME.nm){
-    if(box.querySelector('#rNm'))return;
+    if(box.querySelector('#rNm')){
+      const qw=box.querySelector('#rQuickWrap');
+      if(qw&&roster.length&&!qw.dataset.filled){
+        qw.dataset.filled='1';
+        qw.innerHTML=`<div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px">${esc(t('quickPick'))}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">${roster.map(n=>`<button type="button" class="quick-chip" data-qnm="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+        qw.querySelectorAll('[data-qnm]').forEach(b=>b.onclick=()=>{ME.nm=b.dataset.qnm;saveMe();pingHost();renderRemote()});
+      }
+      return;
+    }
     box.innerHTML=`<div class="panel join-box">
       <div style="font-size:44px;margin-bottom:6px">🎄</div>
       <h2 style="justify-content:center">${esc(t('joinTitle'))}</h2>
       <p style="color:var(--muted);font-size:14px;margin-top:-4px">${esc(t('joinSub'))}</p>
       <div style="text-align:left;display:grid;gap:12px;margin-top:16px">
         <div><label class="lbl">${esc(t('yourName'))}</label><input type="text" id="rNm" placeholder="${esc(t('yourNamePh'))}" autocomplete="off"></div>
+        <div id="rQuickWrap"></div>
         <button type="button" class="btn btn-primary" id="rJoinBtn" style="width:100%">${esc(t('joinBtn'))}</button>
       </div>
     </div>`;
     const doJoin=()=>{
       const nm=$('#rNm').value.trim();
       if(!nm)return;
-      ME.nm=nm;ME.ti=-1;saveMe();pingHost();renderRemote();
+      ME.nm=nm;ME.ti=-1;saveMe();reqWakeLock();pingHost();renderRemote();
     };
     $('#rJoinBtn').onclick=doJoin;
     $('#rNm').onkeydown=e=>{if(e.key==='Enter')doJoin()};
@@ -1776,14 +1867,23 @@ function renderPlayer(box){
 
   const myTeamObj=ST&&ST.teams?ST.teams.find(tm=>tm.p&&tm.p.some(p=>normNm(p)===normNm(ME.nm))):null;
   const myTeamName=myTeamObj?myTeamObj.n:'';
+  const netBadge=`<span class="net-pill ${netConnected?'net-ok':'net-wait'}">${esc(netConnected?t('netOk'):t('netWait'))}</span>`;
   const topBar=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:var(--muted)">
     <span>${esc(t('connectedAs'))}: <strong>${esc(ME.nm)}</strong>${myTeamName?' · <strong style="color:#0077a8">'+esc(myTeamName)+'</strong>':''}</span>
-    <button type="button" class="btn btn-ghost btn-sm" id="rChangeBtn">✎</button>
+    <div style="display:flex;align-items:center;gap:6px">
+      ${netBadge}
+      <button type="button" class="btn btn-ghost btn-sm" id="rSyncBtn" title="Reconnect">${esc(t('reconnectBtn'))}</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="rChangeBtn">✎</button>
+    </div>
   </div>`;
+  const wireTop=()=>{
+    const ch=$('#rChangeBtn');if(ch)ch.onclick=()=>{ME.nm='';lastRemoteKey='';saveMe();renderRemote()};
+    const sy=$('#rSyncBtn');if(sy)sy.onclick=()=>{if(!peer||peer.destroyed)initPeer();else connectHost();pingHost()};
+  };
 
   if(!ST||ST.ph==='setup'){
     box.innerHTML=`<div class="panel join-box">${topBar}<div style="font-size:44px;margin:10px 0">🎅</div><p style="font-weight:700">${esc(t('waitingHost'))}</p></div>`;
-    $('#rChangeBtn').onclick=()=>{ME.nm='';lastRemoteKey='';saveMe();renderRemote()};
+    wireTop();
     return;
   }
 
@@ -1798,14 +1898,15 @@ function renderPlayer(box){
       <p style="color:var(--muted)">${esc(amEx?t('youDescribe'):(isMyTeam?t('guess')(cur.n):t('specMsg')(cur.n)))}</p>
     </div>`;
     renderSb($('#rSb'),ST.teams,ST.ti);
-    $('#rChangeBtn').onclick=()=>{ME.nm='';lastRemoteKey='';saveMe();renderRemote()};
+    wireTop();
     return;
   }
 
   if(ST.ph==='play'){
-    const rem=ST.ph==='play'&&!ST.paused&&ST.endAt?Math.max(0,Math.ceil((ST.endAt-Date.now())/1000)):ST.rem;
+    const rem=remoteRem();
     const see=amEx&&ST.card;
-    const key=`${ST.turn}|${ST.idx}|${see?ST.card.w:'hide'}|${ST.paused}|${ST.skLeft}|${ME.nm}|${LANG}`;
+    const roomLang=ST.lang||LANG;
+    const key=`${ST.turn}|${ST.idx}|${see?ST.card.w:'hide'}|${ST.paused}|${ST.skLeft}|${ME.nm}|${roomLang}|${netConnected}`;
     if(key===lastRemoteKey&&$('#remTmr')){
       $('#remTmr').textContent=rem;
       $('#remTmr').parentElement.classList.toggle('low',rem<=10);
@@ -1814,7 +1915,7 @@ function renderPlayer(box){
     lastRemoteKey=key;
     let mid='';
     if(see&&ST.card){
-      const ct=cardText(ST.card);
+      const ct=cardText(ST.card,roomLang);
       const catObj=getCats().find(x=>x.id===ST.card.cat);
       const skL=typeof ST.skLeft==='number'?ST.skLeft:99;
       const skTxt=skL>=99?t('unlimited'):t('left')(skL);
@@ -1834,7 +1935,7 @@ function renderPlayer(box){
       <div class="card-wrap">${mid}</div>
     </div>`;
     renderSb($('#rSb'),ST.teams,ST.ti);
-    $('#rChangeBtn').onclick=()=>{ME.nm='';lastRemoteKey='';saveMe();renderRemote()};
+    wireTop();
     let actLock=false;
     box.querySelectorAll('[data-ex-act]').forEach(b=>b.addEventListener('click',()=>{
       if(ST.paused||actLock)return;
@@ -1848,21 +1949,23 @@ function renderPlayer(box){
   }else if(ST.ph==='sum'){
     box.innerHTML=`<div class="sb" id="rSb"></div><div class="panel join-box">${topBar}<h2>${esc(t('timesUp'))}</h2><p style="color:var(--muted)">${esc(t('sumSub')(cur.n,ST.ex||t('someone'),ST.tp||0))}</p></div>`;
     renderSb($('#rSb'),ST.teams,ST.ti);
-    $('#rChangeBtn').onclick=()=>{ME.nm='';lastRemoteKey='';saveMe();renderRemote()};
+    wireTop();
   }else if(ST.ph==='win'){
     const sorted=[...ST.teams].sort((a,b)=>b.sc-a.sc);
     box.innerHTML=`<div class="panel join-box">${topBar}<div class="trophy">🏆🎄</div><h2>${esc(sorted[0]?sorted[0].n:'')}</h2>
       <div class="podium">${sorted.map((tm,i)=>`<div class="pod${i===0?' first':''}"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'🎄'} ${esc(tm.n)}</span><span style="color:#0077a8">${t('pts')(tm.sc)}</span></div>`).join('')}</div></div>`;
-    $('#rChangeBtn').onclick=()=>{ME.nm='';lastRemoteKey='';saveMe();renderRemote()};
+    wireTop();
   }
 }
 
-/* Keyboard shortcuts during active turn (Host) */
+/* Keyboard shortcuts during active turn (Host, ignored when typing/focusing buttons) */
 document.addEventListener('keydown',e=>{
   if(!HOST||!G||!$('#play').classList.contains('on')||G.paused||e.repeat)return;
+  const tag=(document.activeElement&&document.activeElement.tagName)||'';
+  if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(tag))return;
   if(e.key==='ArrowRight'||e.key==='Enter')mark('ok');
   else if(e.key==='ArrowLeft')mark('tabu');
-  else if(e.key===' ') {e.preventDefault();mark('skip')}
+  else if(e.key===' '){e.preventDefault();mark('skip')}
 });
 
 let initLang='en';
@@ -1870,8 +1973,36 @@ try{initLang=localStorage.getItem('xmas_lang')||'en'}catch(e){}
 setLang(initLang==='pt'?'pt':'en');
 initLinks();
 initPeer();
-if(!HOST){
+
+/* Restore active Host session if page was accidentally refreshed (F5) */
+if(HOST){
+  try{
+    const snap=JSON.parse(sessionStorage.getItem('xmas_host_g_'+ROOM)||'null');
+    if(snap&&snap.G&&snap.ph&&snap.ph!=='setup'){
+      G=snap.G;
+      if(snap.ph==='ready')prepareTurn(true);
+      else if(snap.ph==='play'){
+        G.paused=true;
+        $('#pauseVeil').classList.add('on');
+        $('#pauseBtn').textContent=t('resume');
+        renderSb($('#sbPlay'),G.teams,G.ti);
+        $('#turnMeta').innerHTML=t('turnMeta')(G.teams[G.ti].n,G.ex);
+        updateSkipBtn();
+        updateTimerUI();
+        showCard();
+        show('play');
+      }else if(snap.ph==='sum'){
+        renderSb($('#sbSum'),G.teams,G.ti);
+        renderTurnLog();
+        show('sum');
+      }else if(snap.ph==='win'){
+        finishGame();
+      }
+    }
+  }catch(e){}
+}else{
   $('#sharePanel').style.display='none';
+  $('#langSwitch').style.display='none';
   renderRemote();
   setInterval(renderRemote,1000);
 }
