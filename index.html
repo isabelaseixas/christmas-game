@@ -263,10 +263,13 @@
           </div>
         </div>
       </div>
-      <div id="onlineWrap" style="margin-top:12px;display:none">
+      <div id="onlineWrap" style="margin-top:12px;background:#f7fbff;border:1.5px solid #cfe0ee;border-radius:12px;padding:11px 13px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-          <span style="font-size:12.5px;font-weight:800;color:#0d436b" id="onlineLbl">👥 Connected players:</span>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="syncPeersToTeams()" id="syncPeersBtn">+ Add connected players to teams</button>
+          <span style="font-size:13px;font-weight:800;color:#0d436b" id="onlineLbl">👥 Connected players in room: 0</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary btn-sm" onclick="syncPeersToTeams()" id="syncPeersBtn" style="display:none">+ Add connected players to teams</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="clearTeamsPlayers()" id="clearTeamsBtn">🗑️ Clear teams</button>
+          </div>
         </div>
         <div class="peers-list" id="peersList"></div>
       </div>
@@ -792,8 +795,10 @@ const I18N={
     tvTitle:'📺 Restricted link · Display / Screen share',
     tvDesc:'Open on the meeting room TV or Zoom/Teams share: shows live scoreboard, timer and current turn without revealing the secret word.',
     copy:'Copy',copied:'Copied ✓',
-    onlineLbl:'👥 Connected players:',
+    onlineLbl:(n)=>`👥 Players in room: ${n}`,
+    noOnlineYet:'No players connected via the public link yet.',
     syncPeersBtn:'+ Add connected players to teams',
+    clearTeamsBtn:'🗑️ Clear teams',
     joinTitle:'🎄 Join the Christmas Game',
     joinSub:'Enter your name to join the room. The host will place you on a team, and your secret card will pop up here automatically when it is your turn!',
     yourName:'Your name',
@@ -883,7 +888,7 @@ const I18N={
     pts:(n)=>`${n} pts`,
     tie:'Tie!',
     defaultTeams:['Blue Team','Green Team','Orange Team','Purple Team','Pink Team','Teal Team'],
-    defaultPlayers:['Ana, Bruno, Carla, Diego','Eduardo, Fernanda, Gabriel, Helena','Igor, Juliana, Lucas, Mariana','Nicolas, Patricia, Rafael, Sofia','Thiago, Vanessa, William, Yasmin','Alice, Caio, Daniela, Felipe'],
+    defaultPlayers:['','','','','',''],
     cats:{mpcc:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',general:'General & Everyday',food:'Food & Drinks',xmas:'Christmas & Holidays',office:'Office & Corporate',fun:'Culture, Movies & Fun',act:'Verbs & Actions'},
     promptNewList:'New category name:',
     confirmReset:'Restore the original word lists?',
@@ -902,8 +907,10 @@ const I18N={
     tvTitle:'📺 Link restrito · Telão / Compartilhar tela',
     tvDesc:'Abra na TV da sala ou compartilhe na call: mostra placar ao vivo, cronômetro e vez atual sem revelar a palavra.',
     copy:'Copiar',copied:'Copiado ✓',
-    onlineLbl:'👥 Jogadores conectados:',
+    onlineLbl:(n)=>`👥 Jogadores na sala: ${n}`,
+    noOnlineYet:'Nenhum jogador entrou pelo link público ainda.',
     syncPeersBtn:'+ Colocar os jogadores online nos times',
+    clearTeamsBtn:'🗑️ Limpar times',
     joinTitle:'🎄 Entrar no Jogo de Natal',
     joinSub:'Digite seu nome para entrar na sala. A organizadora vai te colocar em um time, e sua carta secreta aparece aqui automaticamente na sua vez!',
     yourName:'Seu nome',
@@ -993,7 +1000,7 @@ const I18N={
     pts:(n)=>`${n} pts`,
     tie:'Empate!',
     defaultTeams:['Time Azul','Time Verde','Time Laranja','Time Roxo','Time Rosa','Time Turquesa'],
-    defaultPlayers:['Ana, Bruno, Carla, Diego','Eduardo, Fernanda, Gabriel, Helena','Igor, Juliana, Lucas, Mariana','Nicolas, Patricia, Rafael, Sofia','Thiago, Vanessa, William, Yasmin','Alice, Caio, Daniela, Felipe'],
+    defaultPlayers:['','','','','',''],
     cats:{mpcc:'MPCC Personal',loco:'Muy Lokos',gss:'GSS Leadership LAR',general:'Geral & Dia a Dia',food:'Comidas & Bebidas',xmas:'Natal & Festas',office:'Escritório & Corporativo',fun:'Cultura, Filmes & Diversão',act:'Verbos & Ações'},
     promptNewList:'Nome da nova categoria:',
     confirmReset:'Restaurar as listas originais de palavras?',
@@ -1033,8 +1040,9 @@ function setLang(l){
   $('#tvDesc').textContent=t('tvDesc');
   $('#copyPubBtn').textContent=t('copy');
   $('#copyTvBtn').textContent=t('copy');
-  $('#onlineLbl').textContent=t('onlineLbl');
   $('#syncPeersBtn').textContent=t('syncPeersBtn');
+  $('#clearTeamsBtn').textContent=t('clearTeamsBtn');
+  renderPeers();
   $('#hCats').textContent=t('hCats');
   $('#btnEditWords').textContent=t('editWords');
   $('#hTeams').textContent=t('hTeams');
@@ -1139,8 +1147,8 @@ let S={
   lang:'en',
   activeCats:DEFAULT_CATS.filter(c=>c.def).map(c=>c.id),
   teams:[
-    {n:'Blue Team',p:['Ana','Bruno','Carla','Diego']},
-    {n:'Green Team',p:['Eduardo','Fernanda','Gabriel','Helena']}
+    {n:'Blue Team',p:[]},
+    {n:'Green Team',p:[]}
   ],
   diff:'med',sec:60,skip:2,goal:15
 };
@@ -1148,6 +1156,10 @@ try{
   const saved=JSON.parse(localStorage.getItem(KEY_STATE)||'null');
   if(saved&&saved.teams){
     S={...S,...saved};
+    const isOldSample=S.teams.length===2
+      &&S.teams[0].p.join(',')==='Ana,Bruno,Carla,Diego'
+      &&S.teams[1].p.join(',')==='Eduardo,Fernanda,Gabriel,Helena';
+    if(isOldSample){S.teams[0].p=[];S.teams[1].p=[]}
     const validIds=DEFAULT_CATS.map(c=>c.id);
     S.activeCats=(S.activeCats||[]).filter(id=>validIds.includes(id));
     if(!S.activeCats.length)S.activeCats=[...validIds];
@@ -1222,13 +1234,21 @@ function pingHost(){
   if(HOST||!ME.nm)return;
   sendNetMsg({t:'hi',id:ME.id,nm:ME.nm,ti:ME.ti});
 }
-function onNetMsg(msg){
+function leaveHost(){
+  if(HOST||!ME.id)return;
+  sendNetMsg({t:'bye',id:ME.id});
+}
+window.addEventListener('beforeunload',leaveHost);
+function onNetMsg(msg,fromPeer){
   if(!msg||!msg.t)return;
   if(HOST){
     if(msg.t==='hi'&&msg.nm){
-      peersMap.set(msg.id,{id:msg.id,nm:msg.nm.trim(),ti:msg.ti,ts:Date.now()});
+      peersMap.set(msg.id,{id:msg.id,peerId:fromPeer||'',nm:msg.nm.trim(),ti:msg.ti,ts:Date.now()});
       renderPeers();
       pub();
+    }else if(msg.t==='bye'&&msg.id){
+      peersMap.delete(msg.id);
+      renderPeers();
     }else if(msg.t==='act'&&G&&$('#play').classList.contains('on')){
       mark(msg.act);
     }
@@ -1253,8 +1273,12 @@ function initPeer(){
       peer.on('connection',c=>{
         conns.set(c.peer,c);
         c.on('open',()=>{if(lastState)try{c.send({t:'state',d:lastState})}catch(e){}});
-        c.on('data',onNetMsg);
-        c.on('close',()=>conns.delete(c.peer));
+        c.on('data',d=>onNetMsg(d,c.peer));
+        c.on('close',()=>{
+          conns.delete(c.peer);
+          for(const [k,v] of peersMap.entries()){if(v.peerId===c.peer)peersMap.delete(k)}
+          renderPeers();
+        });
       });
     }
     peer.on('error',()=>{});
@@ -1265,25 +1289,36 @@ function connectHost(){
   try{
     hostConn=peer.connect(PEER_PREFIX+ROOM,{reliable:true});
     hostConn.on('open',()=>pingHost());
-    hostConn.on('data',onNetMsg);
+    hostConn.on('data',d=>onNetMsg(d));
     hostConn.on('close',()=>setTimeout(connectHost,2500));
   }catch(e){}
 }
 if(bc)bc.onmessage=e=>onNetMsg(e.data);
 function getPeers(){
   const now=Date.now();
-  return [...peersMap.values()].filter(p=>now-p.ts<180000);
+  for(const [k,v] of peersMap.entries()){if(now-v.ts>=10000)peersMap.delete(k)}
+  return [...peersMap.values()];
 }
 function renderPeers(){
   if(!HOST)return;
   const list=getPeers();
-  const wrap=$('#onlineWrap');
-  if(!list.length){wrap.style.display='none';return}
-  wrap.style.display='block';
+  const lbl=$('#onlineLbl');
+  const syncBtn=$('#syncPeersBtn');
+  if(lbl)lbl.textContent=t('onlineLbl')(list.length);
+  if(syncBtn)syncBtn.style.display=list.length?'inline-flex':'none';
+  if(!list.length){
+    $('#peersList').innerHTML=`<span class="hint" style="margin-top:2px">${esc(t('noOnlineYet'))}</span>`;
+    return;
+  }
   $('#peersList').innerHTML=list.map(p=>{
     const tm=S.teams.find(x=>x.p.some(n=>normNm(n)===normNm(p.nm)));
     return `<span class="peer-chip">🟢 ${esc(p.nm)}${tm?' · '+esc(tm.n):''}</span>`;
   }).join('');
+}
+function clearTeamsPlayers(){
+  S.teams.forEach(x=>x.p=[]);
+  const errEl=$('#setupErr');if(errEl)errEl.style.display='none';
+  save();renderTeams();renderPeers();pub();
 }
 function syncPeersToTeams(){
   readForm();
@@ -1413,7 +1448,7 @@ function renderTeams(){
 function setTeamCount(n){
   while(S.teams.length<n){
     const idx=S.teams.length;
-    S.teams.push({n:t('defaultTeams')[idx]||t('teamN')(idx+1),p:(t('defaultPlayers')[idx]||'').split(', ')});
+    S.teams.push({n:t('defaultTeams')[idx]||t('teamN')(idx+1),p:[]});
   }
   S.teams=S.teams.slice(0,n);
   save();renderTeams();pub();
