@@ -6,7 +6,7 @@
 <title>Christmas Game · MPCC IPO Indirect</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
   :root{
     --bg:#0d436b;
@@ -1188,7 +1188,7 @@ try{
 }catch(e){}
 function save(){try{localStorage.setItem(KEY_STATE,JSON.stringify(S))}catch(e){}}
 
-/* ===== MULTIPLAYER ROOM SYNC (WebRTC PeerJS + Local BroadcastChannel) ===== */
+/* ===== MULTIPLAYER ROOM SYNC (Cloud WSS Port 443 + Local BroadcastChannel) ===== */
 const QP=new URLSearchParams(location.search);
 const RAW_VIEW=QP.get('view');
 const ROLE=QP.get('role');
@@ -1197,7 +1197,13 @@ const HAS_ROOM=QP.has('room');
 const VIEW=RAW_VIEW||(HAS_ROOM&&ROLE!=='host'?'player':'host');
 const HOST=VIEW==='host';
 const ROOM=(QP.get('room')||Math.random().toString(36).slice(2,8)).toUpperCase();
-const PEER_PREFIX='mpcc-xmas-2026-';
+const TOPIC_STATE=`mpcc/xmas/2026/${ROOM}/state`;
+const TOPIC_IN=`mpcc/xmas/2026/${ROOM}/in`;
+const BROKERS=[
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt'
+];
 let ME={id:Math.random().toString(36).slice(2,9),nm:'',ti:-1};
 try{
   const m=JSON.parse(sessionStorage.getItem('xmas_me_'+ROOM)||'null');
@@ -1206,9 +1212,8 @@ try{
 function saveMe(){try{sessionStorage.setItem('xmas_me_'+ROOM,JSON.stringify(ME))}catch(e){}}
 function normNm(s){return (s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 
-let peer=null;
-const conns=new Map();
-let hostConn=null;
+let mq=null;
+let brokerIdx=0;
 let lastState=null;
 let netConnected=false;
 let clockOffset=0;
@@ -1244,11 +1249,15 @@ function initLinks(){
 function sendStatePacket(d){
   lastState=d;
   if(bc)try{bc.postMessage({t:'state',d})}catch(e){}
-  conns.forEach(c=>{if(c.open)try{c.send({t:'state',d})}catch(e){}});
+  if(mq&&mq.connected){
+    try{mq.publish(TOPIC_STATE,JSON.stringify({t:'state',d}),{qos:0,retain:true})}catch(e){}
+  }
 }
 function sendNetMsg(msg){
   if(bc)try{bc.postMessage(msg)}catch(e){}
-  if(hostConn&&hostConn.open)try{hostConn.send(msg)}catch(e){}
+  if(mq&&mq.connected){
+    try{mq.publish(TOPIC_IN,JSON.stringify(msg),{qos:0})}catch(e){}
+  }
 }
 function saveHostSnapshot(){
   if(!HOST)return;
@@ -1276,30 +1285,21 @@ function leaveHost(){
   sendNetMsg({t:'bye',id:ME.id});
 }
 window.addEventListener('beforeunload',leaveHost);
-function onNetMsg(msg,fromPeer){
+function onNetMsg(msg){
   if(!msg||!msg.t)return;
   if(HOST){
     if(msg.t==='hi'&&msg.nm){
-      peersMap.set(msg.id,{id:msg.id,peerId:fromPeer||'',nm:msg.nm.trim(),ti:msg.ti,ts:Date.now()});
+      const isNew=!peersMap.has(msg.id);
+      peersMap.set(msg.id,{id:msg.id,nm:msg.nm.trim(),ti:msg.ti,ts:Date.now()});
       renderPeers();
-      if(fromPeer&&conns.has(fromPeer)){
-        const c=conns.get(fromPeer);
-        if(c&&c.open)try{c.send({t:'ack',ts:Date.now()});if(lastState)c.send({t:'state',d:lastState})}catch(e){}
-      }else{
-        pub();
-      }
+      if(isNew)pub();
     }else if(msg.t==='bye'&&msg.id){
       peersMap.delete(msg.id);
       renderPeers();
     }else if(msg.t==='act'&&G&&$('#play').classList.contains('on')){
       mark(msg.act);
     }
-  }else if(msg.t==='ack'){
-    lastAckAt=Date.now();
-    if(msg.ts)clockOffset=msg.ts-Date.now();
-    if(!netConnected){netConnected=true;renderRemote()}
   }else if(msg.t==='state'&&msg.d){
-    lastAckAt=Date.now();
     if(msg.d.ts)clockOffset=msg.d.ts-Date.now();
     netConnected=true;
     ST=msg.d;
@@ -1307,96 +1307,59 @@ function onNetMsg(msg,fromPeer){
     renderRemote();
   }
 }
-const PEER_CFG={
-  debug:0,
-  config:{
-    iceServers:[
-      {urls:'stun:stun.l.google.com:19302'},
-      {urls:'stun:stun1.l.google.com:19302'},
-      {urls:'stun:stun2.l.google.com:19302'},
-      {urls:'stun:stun.cloudflare.com:3478'}
-    ]
-  }
-};
-let lastAckAt=0,connAttemptAt=0,hostRetryMs=1500;
-function initPeer(){
-  if(!window.Peer)return;
+function initNet(switchBroker){
+  if(!window.mqtt)return;
+  if(switchBroker)brokerIdx=(brokerIdx+1)%BROKERS.length;
   try{
-    if(peer&&!peer.destroyed)try{peer.destroy()}catch(e){}
-    peer=HOST?new Peer(PEER_PREFIX+ROOM,PEER_CFG):new Peer(PEER_CFG);
-    peer.on('open',()=>{
-      hostRetryMs=1500;
+    if(mq){try{mq.end(true)}catch(e){}}
+    const cid=`xmas_${HOST?'h':'p'}_${ROOM}_${ME.id}_${Math.random().toString(36).slice(2,6)}`;
+    mq=mqtt.connect(BROKERS[brokerIdx],{
+      clientId:cid,
+      clean:true,
+      connectTimeout:6000,
+      reconnectPeriod:2000,
+      keepalive:20
+    });
+    mq.on('connect',()=>{
+      netConnected=true;
       if(HOST){
+        mq.subscribe(TOPIC_IN,{qos:0});
         $('#roomBadge').textContent=(LANG==='pt'?'Sala ao vivo · ':'Live room · ')+ROOM;
         pub();
       }else{
-        connectHost(true);
-      }
-    });
-    if(HOST){
-      peer.on('connection',c=>{
-        conns.set(c.peer,c);
-        c.on('open',()=>{if(lastState)try{c.send({t:'state',d:lastState})}catch(e){}});
-        c.on('data',d=>onNetMsg(d,c.peer));
-        c.on('close',()=>{
-          conns.delete(c.peer);
-          renderPeers();
-        });
-        c.on('error',()=>{conns.delete(c.peer)});
-      });
-    }
-    peer.on('disconnected',()=>{
-      if(peer&&!peer.destroyed)try{peer.reconnect()}catch(e){}
-    });
-    peer.on('error',err=>{
-      netConnected=false;
-      if(!HOST){
+        mq.subscribe(TOPIC_STATE,{qos:0});
+        pingHost();
         renderRemote();
-        setTimeout(()=>{if(!peer||peer.destroyed||peer.disconnected)initPeer()},hostRetryMs);
-        hostRetryMs=Math.min(8000,hostRetryMs*1.5);
-      }else if(err&&err.type==='unavailable-id'){
-        setTimeout(initPeer,2000);
       }
+    });
+    mq.on('message',(_topic,payload)=>{
+      try{onNetMsg(JSON.parse(payload.toString()))}catch(e){}
+    });
+    mq.on('offline',()=>{
+      netConnected=false;
+      if(!HOST)renderRemote();
+    });
+    mq.on('error',()=>{
+      netConnected=false;
+      if(!HOST)renderRemote();
     });
   }catch(e){}
 }
-function connectHost(force){
-  if(HOST)return;
-  if(!peer||peer.destroyed){initPeer();return}
-  if(peer.disconnected){try{peer.reconnect()}catch(e){}return}
-  const now=Date.now();
-  if(!force&&now-connAttemptAt<2500)return;
-  connAttemptAt=now;
-  try{
-    if(hostConn){try{hostConn.close()}catch(e){}}
-    hostConn=peer.connect(PEER_PREFIX+ROOM,{reliable:true});
-    hostConn.on('open',()=>{
-      netConnected=true;
-      lastAckAt=Date.now();
-      pingHost();
-      renderRemote();
-    });
-    hostConn.on('data',d=>onNetMsg(d));
-    hostConn.on('close',()=>{
-      netConnected=false;
-      renderRemote();
-      setTimeout(()=>connectHost(true),1500);
-    });
-    hostConn.on('error',()=>{
-      netConnected=false;
-      renderRemote();
-    });
-  }catch(e){}
+function reconnectNet(){
+  if(!mq||!mq.connected)initNet(true);
+  else if(HOST)pub();
+  else pingHost();
 }
 if(bc)bc.onmessage=e=>onNetMsg(e.data);
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&!HOST){
-    if(!peer||peer.destroyed)initPeer();
-    else if(!hostConn||!hostConn.open||Date.now()-lastAckAt>7000)connectHost(true);
+    if(!mq||!mq.connected)initNet(false);
     else pingHost();
     reqWakeLock();
   }
 });
+// Fallback broker switch if initial connection doesn't open in 6.5s
+setTimeout(()=>{if(!netConnected)initNet(true)},6500);
 
 /* Keep mobile screens awake during live party play */
 let wakeLock=null;
@@ -1449,13 +1412,8 @@ function syncPeersToTeams(){
 setInterval(()=>{
   if(HOST){renderPeers();pub()}
   else{
-    if(!peer||peer.destroyed){initPeer()}
-    else if(!hostConn||!hostConn.open||(ME.nm&&lastAckAt&&Date.now()-lastAckAt>8500)){
-      netConnected=false;
-      connectHost(true);
-    }else{
-      pingHost();
-    }
+    if(!mq||!mq.connected)initNet(false);
+    else pingHost();
     renderRemote();
   }
 },3000);
@@ -1938,8 +1896,8 @@ function renderPlayer(box){
     </div>
   </div>`;
   const wireTop=()=>{
-    const ch=$('#rChangeBtn');if(ch)ch.onclick=()=>{ME.nm='';lastRemoteKey='';saveMe();renderRemote()};
-    const sy=$('#rSyncBtn');if(sy)sy.onclick=()=>{if(!peer||peer.destroyed)initPeer();else connectHost();pingHost()};
+    const ch=$('#rChangeBtn');if(ch)ch.onclick=()=>{leaveHost();ME.nm='';lastRemoteKey='';saveMe();renderRemote()};
+    const sy=$('#rSyncBtn');if(sy)sy.onclick=()=>reconnectNet();
   };
 
   if(!ST||ST.ph==='setup'){
@@ -2033,7 +1991,7 @@ let initLang='en';
 try{initLang=localStorage.getItem('xmas_lang')||'en'}catch(e){}
 setLang(initLang==='pt'?'pt':'en');
 initLinks();
-initPeer();
+initNet(false);
 
 /* Restore active Host session if page was accidentally refreshed (F5) */
 if(HOST){
